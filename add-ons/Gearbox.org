@@ -2438,6 +2438,13 @@ string print() const
 
 static string, Color makeIconSubstitute(string key)
 {
+  if (key == "+reload") return "⭮", Font.CR_Gold;
+  if (key == "+zoom")   return "⯐", Font.CR_Gold;
+  if (key == "+user1")  return "⚀", Font.CR_Gold;
+  if (key == "+user2")  return "⚁", Font.CR_Gold;
+  if (key == "+user3")  return "⚂", Font.CR_Gold;
+  if (key == "+user4")  return "⚃", Font.CR_Gold;
+
   int count = key.length();
   int seed = 0;
   for (int i = 0; i < count; ++i)
@@ -2445,26 +2452,26 @@ static string, Color makeIconSubstitute(string key)
 
   static const string substitutes[] =
   {
-    "☉", "⊕", "⊖", "⊙", "⊜", "⊞", "⊟", "⊠", "⊡", "∴", "∵", "∶", "∷", "◇", "◆", "◈"
+    "☉", "⊕", "⬒", "⬔", "⬖", "⊞", "⬡", "⬠", "☐", "∴", "∵", "∶", "∷", "◇", "◆", "◈"
   };
   static const int colors[] =
   {
-    Font.CR_BRICK,
-    Font.CR_TAN,
-    Font.CR_GREEN,
-    Font.CR_BROWN,
-    Font.CR_RED,
-    Font.CR_BLUE,
-    Font.CR_ORANGE,
-    Font.CR_WHITE,
-    Font.CR_YELLOW,
-    Font.CR_CREAM,
-    Font.CR_OLIVE,
-    Font.CR_DARKGREEN,
-    Font.CR_PURPLE,
-    Font.CR_CYAN,
-    Font.CR_SAPPHIRE,
-    Font.CR_TEAL
+    Font.CR_Brick,
+    Font.CR_Tan,
+    Font.CR_Green,
+    Font.CR_Brown,
+    Font.CR_Red,
+    Font.CR_Blue,
+    Font.CR_Orange,
+    Font.CR_White,
+    Font.CR_Yellow,
+    Font.CR_Cream,
+    Font.CR_Olive,
+    Font.CR_DarkGreen,
+    Font.CR_Purple,
+    Font.CR_Cyan,
+    Font.CR_Sapphire,
+    Font.CR_Teal
   };
 
   return substitutes[seed & 0xF], colors[(seed & 0xF0) >> 4];
