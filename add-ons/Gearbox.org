@@ -1757,6 +1757,7 @@ class gb_NeteventProcessor play
     event.name.split(args, ":");
 
     PlayerInfo player = players[event.player];
+    if (player.mo == NULL) return gb_Input.Nothing;
 
     if      (args[0] == "gb_select_weapon") mChanger.selectWeapon(player, args[1]);
     else if (args[0] == "gb_use_item"     ) mChanger.useItem     (player, args[1]);
@@ -1777,7 +1778,7 @@ class gb_NeteventProcessor play
     else if (args[0] == "gb_acs")
     {
       Acs_execute(args[1].toInt(),
-                  level.levelnum,
+                  0,
                   event.args[0],
                   event.args[1],
                   event.args[2]);
@@ -1785,26 +1786,28 @@ class gb_NeteventProcessor play
     else if (args[0] == "gb_acs_always")
     {
       Acs_executeAlways(args[1].toInt(),
-                        level.levelnum,
+                        0,
                         event.args[0],
                         event.args[1],
                         event.args[2]);
     }
     else if (args[0] == "gb_acs_named")
     {
-      Acs_execute(-int(Name(args[1])),
-                  level.levelnum,
-                  event.args[0],
-                  event.args[1],
-                  event.args[2]);
+      // Apparently, it's important to call it from an actor.
+      // Surprisingly, not-named version don't have the counterparts in Actor.
+      player.mo.Acs_namedExecute(Name(args[1]),
+                                 0,
+                                 event.args[0],
+                                 event.args[1],
+                                 event.args[2]);
     }
     else if (args[0] == "gb_acs_named_always")
     {
-      Acs_executeAlways(-int(Name(args[1])),
-                        level.levelnum,
-                        event.args[0],
-                        event.args[1],
-                        event.args[2]);
+      player.mo.Acs_namedExecuteAlways(Name(args[1]),
+                                       0,
+                                       event.args[0],
+                                       event.args[1],
+                                       event.args[2]);
     }
     else if (args[0] == "gb_reload") mChanger.setWeaponReload(player);
     else if (args[0] == "gb_zoom")   mChanger.setWeaponZoom(player);
@@ -6880,6 +6883,7 @@ gb_Sender.sendEvent("acsn \"gb t4\" 3 5 7");
 gb_Sender.sendEvent("pukename \"gb t5\"");
 gb_Sender.sendEvent("acs -6 3 4 5");
 gb_Sender.sendEvent("acsn gbt7 always 4 5 6");
+gb_Sender.sendEvent("acsn gbt8");
 #+end_src
 
 Note: if editing this ACS script, don't forget to compile it with ACC and put
@@ -6888,8 +6892,9 @@ the result to ~media/GearboxTest/acs/gbt.o~.
 #+begin_src c :tangle ../build/GearboxTest/test.acs
 
 #library "gbt"
+#include "zcommon.acs"
 
-#libdefine ACTION_COUNT 7
+#libdefine ACTION_COUNT 8
 
 str errors[ACTION_COUNT];
 
@@ -6900,6 +6905,8 @@ Script "gb t4" (int a, int b, int c) { errors[3] = logStatus(3, 5, 7, a, b, c); 
 Script "gb t5" (int a, int b, int c) { errors[4] = logStatus(0, 0, 0, a, b, c); }
 Script 6       (int a, int b, int c) { errors[5] = logStatus(3, 4, 5, a, b, c); }
 Script "gbt7"  (int a, int b, int c) { errors[6] = logStatus(4, 5, 6, a, b, c); }
+Script "gbt8"  (int a, int b, int c) { ACS_namedExecute("gbt_a", 0); }
+Script "gbt_a" (int a, int b, int c) { delay(1); errors[7] = logStatus(0, 0, 0, a, b, c); }
 
 function str logStatus(int expected1, int expected2, int expected3,
                        int actual1, int actual2, int actual3)
