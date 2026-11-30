@@ -243,6 +243,8 @@ SPDX-License-Identifier: GPL-3.0-only
 - make "select on release" option not affect inventory
 - added options to choose view type for intercepted keys
 - inventory menu now uses the engine item selection
+- added selection highlighting in the wheel
+- added action menu
 
 v0.8.1
 - expand "reverse cycling order" behavior
@@ -3069,6 +3071,23 @@ class gb_WeaponMenu
 #+end_src
 
 *** Action menu
+
+Action menu provides a limited support for actions which are normally accessed
+with keybinds. Gearbox scans mods for ~Control~ definitions in ~KEYCONF~ lumps.
+Up to one level of ~alias~ is supported. Combined commands like
+~netevent A; netevent B~ aren't yet supported, couple of real uses needs to be
+seen first.
+
+Action support status:
+
+- Yes: engine actions: reload, zoom, user1-4
+- Engine events:
+  - Yes: ~netevent~, ~interfaceevent~
+  - No: ~event~: the engine doesn't have a way to call an ~event~ from ZScript
+- ACS events:
+  - Yes?: ~puke~, ~acs~: need testing on real uses
+  - Yes: ~pukename~, ~acsn~
+- Yes: inventory item ~use~
 
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_action_menu.zs
 
