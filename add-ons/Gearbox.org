@@ -1146,6 +1146,17 @@ static void setWeapon[[state]](PlayerInfo player)
 <<gb_Changer.declareWeaponStates()>>
 #+end_src
 
+**** Cvar toggle
+
+#+begin_src c :noweb-ref gb_Changer.body
+
+static void toggleCvar(string cvarName, PlayerInfo player)
+{
+  let variable = Cvar.getCvar(cvarName, player);
+  variable.setBool(!variable.getBool());
+}
+#+end_src
+
 *** Custom weapon order storage
 
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_custom_weapon_order_storage.zs
@@ -1817,6 +1828,7 @@ class gb_NeteventProcessor play
     else if (args[0] == "gb_user2")  mChanger.setWeaponUser2(player);
     else if (args[0] == "gb_user3")  mChanger.setWeaponUser3(player);
     else if (args[0] == "gb_user4")  mChanger.setWeaponUser4(player);
+    else if (args[0] == "gb_toggle") mChanger.toggleCvar(args[1], player);
 
     return gb_Input.Nothing;
   }
@@ -2086,6 +2098,7 @@ struct gb_ExternalEvent
     User2,
     User3,
     User4,
+    Toggle,
   }
 
   int type;
@@ -2112,6 +2125,7 @@ struct gb_ExternalEvent
       break;
 
     case Use:
+    case Toggle:
       self.name = gb_su.unwrap(tokens[1]);
       break;
 
@@ -2171,6 +2185,7 @@ struct gb_ExternalEvent
     case User2:          return string.format("gb_user2");
     case User3:          return string.format("gb_user3");
     case User4:          return string.format("gb_user4");
+    case Toggle:         return string.format("gb_toggle:%s", self.name);
     }
 
     Object.throwAbortException("ERROR: unknown event type: %d", type);
@@ -2191,6 +2206,7 @@ struct gb_ExternalEvent
     if (token == "+user2") return User2;
     if (token == "+user3") return User3;
     if (token == "+user4") return User4;
+    if (token == "toggle") return Toggle;
 
     Object.throwAbortException("ERROR: unknown external event type: %s", token);
     return Network;
@@ -3088,6 +3104,7 @@ Action support status:
   - Yes?: ~puke~, ~acs~: need testing on real uses
   - Yes: ~pukename~, ~acsn~
 - Yes: inventory item ~use~
+- Yes: toggle ~Cvar~: note: changing a user Cvar won't save it to the config
 
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_action_menu.zs
 
@@ -3205,8 +3222,10 @@ private static ui bool isEvent(string command)
 {
   static const string EVENTS[] =
   {
-    "netevent", "interfaceevent", "puke", "acs", "pukename", "acsn", "use",
-    "+reload", "+zoom", "+user1", "+user2", "+user3", "+user4"
+    "netevent", "interfaceevent",
+    "puke", "acs", "pukename", "acsn",
+    "+reload", "+zoom", "+user1", "+user2", "+user3", "+user4",
+    "use", "toggle"
   };
 
   foreach (event : EVENTS)
@@ -6691,6 +6710,7 @@ Control "pukename", "pukename gbt7"
 Control "acs", "acs 8"
 Control "acsn", "acsn gbt9"
 Control "use", "use gbt10"
+Control "toggle", "toggle gbt14"
 
 Control "use with space", "use \"gbt 13\""
 Control "NeTeVeNt", "NeTeVeNt gbt11"
@@ -6705,6 +6725,7 @@ ensure(viewModel, "pukename", "pukename gbt7");
 ensure(viewModel, "acs", "acs 8");
 ensure(viewModel, "acsn", "acsn gbt9");
 ensure(viewModel, "use", "use gbt10");
+ensure(viewModel, "toggle", "toggle gbt14");
 
 ensure(viewModel, "use with space", "use \"gbt 13\"");
 ensure(viewModel, "NeTeVeNt", "NeTeVeNt gbt11");
@@ -6799,6 +6820,8 @@ override void networkProcess(ConsoleEvent event)
       if (mNeteventActionErrors[i] != "pass")
         Console.printf("ERROR: action%d: %s", i, mNeteventActionErrors[i]);
     }
+
+    <<gbt_EventHandler.networkProcess.gbt_actions_check>>
   }
 }
 #+end_src
@@ -7008,21 +7031,45 @@ class gbt_AllFunctionsPistol : Pistol
 }
 #+end_src
 
+*** Cvar actions
+
+#+begin_src c :tangle ../build/GearboxTest/cvarinfo.txt
+
+user   bool gbt_cvar1 = false;
+server bool gbt_cvar2 = false;
+#+end_src
+
+#+begin_src c :noweb-ref gbt_EventHandler.networkProcess.gbt_actions_run
+
+Cvar.getCvar("gbt_cvar1", players[consolePlayer]).setBool(false);
+Cvar.getCvar("gbt_cvar2", players[consolePlayer]).setBool(false);
+  
+gb_Sender.sendEvent("toggle gbt_cvar1");
+gb_Sender.sendEvent("toggle gbt_cvar2");
+#+end_src
+#+begin_src c :noweb-ref gbt_EventHandler.networkProcess.gbt_actions_check
+
+if (!Cvar.getCvar("gbt_cvar1", players[consolePlayer]).getBool())
+  Console.printf("ERROR: \"toggle gbt_cvar1\" not triggered");
+if (!Cvar.getCvar("gbt_cvar2", players[consolePlayer]).getBool())
+  Console.printf("ERROR: \"toggle gbt_cvar2\" not triggered");
+#+end_src
+
 ** Run scripts
 
 #+begin_src c :tangle ../build/GearboxTest/commands.txt
 
-wait 2; map map01;
+wait 2; map map01
 
-wait 3; give gbt_Inventory1;
-wait 3; give gbt_Inventory2;
-wait 3; give gbt_Inventory3;
-wait 3; give "gbt Inventory4";
-wait 3; give gbt_AllFunctionsPistol;
-wait 4; netevent gbt_actions_run;
-wait 9; netevent gbt_actions_check;
-wait 9; interfaceevent gbt_interface_actions_check;
-wait 9; pukename gbt_acs_actions_check;
+wait 3; give gbt_Inventory1
+wait 3; give gbt_Inventory2
+wait 3; give gbt_Inventory3
+wait 3; give "gbt Inventory4"
+wait 3; give gbt_AllFunctionsPistol
+wait 4; netevent gbt_actions_run
+wait 9; netevent gbt_actions_check
+wait 9; interfaceevent gbt_interface_actions_check
+wait 9; pukename gbt_acs_actions_check
 
 wait 11; quit
 #+end_src
