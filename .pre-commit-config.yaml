@@ -54,7 +54,7 @@ repos:
       name: ruff-format
 
  - repo: https://github.com/crate-ci/typos
-   rev: v1.52.2
+   rev: v1.53.0
    hooks:
     - id: typos
       name: typos
@@ -170,7 +170,7 @@ repos:
 
  # https://vale.sh/
  - repo: https://github.com/vale-cli/vale
-   rev: v3.28.1
+   rev: v3.29.0
    hooks:
     - id: vale
       name: vale sync
