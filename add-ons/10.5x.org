@@ -927,7 +927,7 @@ class x5t_Quoter : EventHandler
     return input;
   }
 
-  override void NetworkProcess(ConsoleEvent event)
+  override void networkProcess(ConsoleEvent event)
   {
     if (x5_su.beginsWith(event.name, "x5r"))
       sendNetworkEvent("x5_"..quote(event.name.mid(3)));
@@ -1019,7 +1019,8 @@ x5_multiplier 100
 <<wait(9)>>; x5t_name PerClass; x5_multiplier 0
 <<wait(9)>>; x5t_spawn {'DoomImp':'1','ZombieMan':'1'}
 <<wait(9)>>; map map01
-<<wait(9)>>; netevent x5r{'DoomImp':'300','ZombieMan':'500'}; closemenu
+<<wait(9)>>; netevent x5r{'DoomImp':'300','ZombieMan':'500'}
+<<wait(9)>>; closemenu
 <<wait(9)>>; netevent x5t_expect{'DoomImp':'3','ZombieMan':'5'}
 
 <<wait(9)>>; x5t_name RandomSpawner; x5_multiplier 200

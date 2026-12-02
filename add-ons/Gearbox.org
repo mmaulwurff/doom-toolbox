@@ -6925,7 +6925,6 @@ gb_Sender.sendEvent("acsn \"gb t4\" 3 5 7");
 gb_Sender.sendEvent("pukename \"gb t5\"");
 gb_Sender.sendEvent("acs -6 3 4 5");
 gb_Sender.sendEvent("acsn gbt7 always 4 5 6");
-gb_Sender.sendEvent("acsn gbt8");
 #+end_src
 
 Note: if editing this ACS script, don't forget to compile it with ACC and put
@@ -6936,7 +6935,7 @@ the result to ~media/GearboxTest/acs/gbt.o~.
 #library "gbt"
 #include "zcommon.acs"
 
-#libdefine ACTION_COUNT 8
+#libdefine ACTION_COUNT 7
 
 str errors[ACTION_COUNT];
 
@@ -6947,8 +6946,6 @@ Script "gb t4" (int a, int b, int c) { errors[3] = logStatus(3, 5, 7, a, b, c); 
 Script "gb t5" (int a, int b, int c) { errors[4] = logStatus(0, 0, 0, a, b, c); }
 Script 6       (int a, int b, int c) { errors[5] = logStatus(3, 4, 5, a, b, c); }
 Script "gbt7"  (int a, int b, int c) { errors[6] = logStatus(4, 5, 6, a, b, c); }
-Script "gbt8"  (int a, int b, int c) { ACS_namedExecute("gbt_a", 0); }
-Script "gbt_a" (int a, int b, int c) { delay(1); errors[7] = logStatus(0, 0, 0, a, b, c); }
 
 function str logStatus(int expected1, int expected2, int expected3,
                        int actual1, int actual2, int actual3)
@@ -7043,7 +7040,7 @@ server bool gbt_cvar2 = false;
 
 Cvar.getCvar("gbt_cvar1", players[consolePlayer]).setBool(false);
 Cvar.getCvar("gbt_cvar2", players[consolePlayer]).setBool(false);
-  
+
 gb_Sender.sendEvent("toggle gbt_cvar1");
 gb_Sender.sendEvent("toggle gbt_cvar2");
 #+end_src

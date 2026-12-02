@@ -29,22 +29,3 @@ zscript file name. Example: ~"build/MyMod/\\(zscript/.*zs\\)"~.
     result))
  "\n")
 #+end_src
-
-* Waiting for file exec
-
-Peculiar behavior for command files executed by UZDoom with ~exec~: ~wait~ command
-from a line doesn't affect the time of execution of the next line. We need a
-convenient way to force command sequence. Use ~<<wait(N)>>~ instead of ~wait N~.
-Before calling ~<<wait(N)>>~, call ~<<init-wait()>>~ once.
-
-#+name: init-wait
-#+begin_src elisp
-(setq wait-delay 0)
-""
-#+end_src
-
-#+name: wait
-#+begin_src elisp :var new-delay=2
-(setq wait-delay (+ new-delay wait-delay))
-(format "wait %d" wait-delay)
-#+end_src
