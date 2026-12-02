@@ -855,7 +855,7 @@ Alias gb_rotate_weapon_priority "event gb_rotate_weapon_priority"
 Alias gb_rotate_weapon_slot     "event gb_rotate_weapon_slot"
 Alias gb_reset_custom_order     "netevent gb_reset_custom_order"
 
-Alias gb_report "event gd_report"
+Alias gb_report "event gb_report"
 
 Alias gb_copy_player_color "gb_color $color"
 
@@ -3089,8 +3089,8 @@ class gb_WeaponMenu
 *** Action menu
 
 Action menu provides a limited support for actions which are normally accessed
-with keybinds. Gearbox scans mods for ~Control~ definitions in ~KEYCONF~ lumps.
-Up to one level of ~alias~ is supported. Combined commands like
+with keybinds. Gearbox scans mods for ~Control~ and ~Command~ definitions in
+~KEYCONF~ lumps. Up to one level of ~alias~ is supported. Combined commands like
 ~netevent A; netevent B~ aren't yet supported, couple of real uses needs to be
 seen first.
 
@@ -3278,13 +3278,15 @@ private static ui void collectCommands(MenuDescriptor descriptor,
   {
     foreach (item : optionDescriptor.mItems)
     {
-      if (item is "OptionMenuItemSubmenu")
-        collectCommands(MenuDescriptor.getDescriptor(item.getAction()), result);
-      else if (item is "OptionMenuItemControlBase")
+      if (item is "OptionMenuItemControlBase"
+          || (item is "OptionMenuItemCommand"
+              && !(item is "OptionMenuItemSafeCommand")))
       {
         string command = item.getAction();
         result.pushUniqueByFirst(command, item.mLabel);
       }
+      else if (item is "OptionMenuItemSubmenu")
+        collectCommands(MenuDescriptor.getDescriptor(item.getAction()), result);
     }
     return;
   }
@@ -6738,6 +6740,8 @@ Control "toggle", "toggle gbt14"
 Control "use with space", "use \"gbt 13\""
 Control "NeTeVeNt", "NeTeVeNt gbt11"
 Control "semicolon", "netevent semicolon;"
+
+Command "gbt15", "netevent gbt15"
 #+end_src
 #+begin_src c :noweb-ref gbt_EventHandler.uiTick-collecting-body
 
@@ -6751,6 +6755,7 @@ ensure(viewModel, "acs", "acs 8");
 ensure(viewModel, "acsn", "acsn gbt9");
 ensure(viewModel, "use", "use gbt10");
 ensure(viewModel, "toggle", "toggle gbt14");
+ensure(viewModel, "gbt15", "netevent gbt15");
 
 ensure(viewModel, "use with space", "use \"gbt 13\"");
 ensure(viewModel, "NeTeVeNt", "NeTeVeNt gbt11");
@@ -6764,6 +6769,7 @@ ensure(viewModel, "semicolon", "netevent semicolon;");
 Control "nope1", "nope"
 Control "nope2", "netevent nope; netevent nope"
 Control "nope3", "neteventnope"
+SafeCommand "nope4", "netevent nope4"
 #+end_src
 #+begin_src c :noweb-ref gbt_EventHandler.uiTick-collecting-body
 
@@ -6773,6 +6779,7 @@ ensureNo(viewModel, "$CNTRLMNU_TOGGLERUN");
 ensureNo(viewModel, "nope1");
 ensureNo(viewModel, "nope2");
 ensureNo(viewModel, "nope3");
+ensureNo(viewModel, "nope4");
 #+end_src
 
 *** Engine controls
