@@ -3193,14 +3193,14 @@ ui void initializeFromUi()
   {
     string command = commandName.first;
     string name = commandName.second;
-    if (isEvent(command) && !isCompound(command))
+    if (isAllowedEvent(command))
     {
       events.pushUniqueByFirst(command, name);
       continue;
     }
 
     let [alias, aliasExists] = aliases.checkValue(command.makeLower());
-    if (aliasExists && isEvent(alias) && !isCompound(alias))
+    if (aliasExists && isAllowedEvent(alias))
       events.pushUniqueByFirst(alias, name);
   }
 
@@ -3218,18 +3218,28 @@ ui void initializeFromUi()
   rememberBlanks();
 }
 
+private static ui bool isAllowedEvent(string command)
+{
+  return isEvent(command) && !isCompound(command) && !isForbiddenEvent(command);
+}
+
 private static ui bool isEvent(string command)
 {
-  static const string EVENTS[] =
+  static const string PART_EVENTS[] =
   {
-    "netevent", "interfaceevent",
-    "puke", "acs", "pukename", "acsn",
-    "+reload", "+zoom", "+user1", "+user2", "+user3", "+user4",
-    "use", "toggle"
+    "netevent ", "interfaceevent ",
+    "puke ", "acs ", "pukename ", "acsn ",
+    "use ", "toggle "
   };
-
-  foreach (event : EVENTS)
+  foreach (event : PART_EVENTS)
     if (command.left(event.length()) ~== event) return true;
+
+  static const string FULL_EVENTS[] =
+  {
+    "+reload", "+zoom", "+user1", "+user2", "+user3", "+user4"
+  };
+  foreach (event : FULL_EVENTS)
+    if (command ~== event) return true;
 
   return false;
 }
@@ -3238,6 +3248,19 @@ private static ui bool isCompound(string command)
 {
   int semicolonPosition = command.indexOf(";");
   return (semicolonPosition != -1 && semicolonPosition != command.length() - 1);
+}
+
+private static ui bool isForbiddenEvent(string command)
+{
+  static const string FORBIDDEN_EVENTS[] =
+  {
+    // Changing these is only allowed in menus.
+    "toggle am_rotate", "toggle cl_run"
+  };
+  foreach (forbiddenEvent : FORBIDDEN_EVENTS)
+    if (command ~== forbiddenEvent) return true;
+
+  return false;
 }
 #+end_src
 
@@ -6718,6 +6741,8 @@ Control "semicolon", "netevent semicolon;"
 #+end_src
 #+begin_src c :noweb-ref gbt_EventHandler.uiTick-collecting-body
 
+ensure(viewModel, "$CNTRLMNU_RELOAD", "+reload");
+
 ensure(viewModel, "netevent", "netevent gbt4");
 ensure(viewModel, "interfaceevent", "netevent gbt5");
 ensure(viewModel, "puke", "puke 6");
@@ -6738,11 +6763,16 @@ ensure(viewModel, "semicolon", "netevent semicolon;");
 
 Control "nope1", "nope"
 Control "nope2", "netevent nope; netevent nope"
+Control "nope3", "neteventnope"
 #+end_src
 #+begin_src c :noweb-ref gbt_EventHandler.uiTick-collecting-body
 
+ensureNo(viewModel, "$MAPCNTRLMNU_ROTATE");
+ensureNo(viewModel, "$CNTRLMNU_TOGGLERUN");
+
 ensureNo(viewModel, "nope1");
 ensureNo(viewModel, "nope2");
+ensureNo(viewModel, "nope3");
 #+end_src
 
 *** Engine controls
