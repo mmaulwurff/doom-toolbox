@@ -94,6 +94,7 @@ compatible with many UZDoom mods and games.
 * Changelog
 
 - moved to the new translation system
+- add Gearbox action menu support
 
 v0.8.3
 
@@ -311,7 +312,7 @@ class tt_EventHandler : EventHandler
     _playerHandler.draw(event);
   }
 
-  override void consoleProcess(ConsoleEvent event)
+  override void interfaceProcess(ConsoleEvent event)
   {
     string command = event.Name;
 
@@ -7098,9 +7099,9 @@ OptionMenu tt_lp_TopMenu
 
 #+begin_src c :tangle ../build/Typist.pk3/keyconf.txt
 
-Alias tt_unlock_mode   "event tt_unlock_mode"
-Alias tt_force_combat  "event tt_force_combat"
-Alias tt_reset_targets "event tt_reset_targets"
+Alias tt_unlock_mode   "interfaceevent tt_unlock_mode"
+Alias tt_force_combat  "interfaceevent tt_force_combat"
+Alias tt_reset_targets "interfaceevent tt_reset_targets"
 
 Alias zc_top "openMenu tt_lp_TopMenu"
 
