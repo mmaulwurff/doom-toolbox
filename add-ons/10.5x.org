@@ -823,7 +823,7 @@ sprites/m8rda0.png:
 * Tests
 
 #+begin_src c :tangle ../build/10.5xTest/mapinfo.txt
-GameInfo { EventHandlers = "x5t_Test", "x5t_Quoter" }
+GameInfo { EventHandlers = "x5t_EventHandler", "x5t_Quoter" }
 #+end_src
 
 #+begin_src c :tangle ../build/10.5xTest/cvarinfo.txt
@@ -839,12 +839,12 @@ version 4.14.3
 
 #+begin_src c :tangle ../build/10.5xTest/zscript.zs
 
-class x5t_Clematis : Clematis {}
+class x5t : Clematis {}
 #+end_src
 
 #+begin_src c :tangle ../build/10.5xTest/zscript.zs
 
-class x5t_Test : StaticEventHandler
+class x5t_EventHandler : StaticEventHandler
 {
   override void onRegister() { setOrder(-1); }
 
@@ -852,7 +852,7 @@ class x5t_Test : StaticEventHandler
   {
     if (event.name == "x5t_begin")
     {
-      mTest = new ("x5t_Clematis");
+      mTest = new ("x5t");
       mTest.describe("10.5x test");
     }
     else if (x5_su.beginsWith(event.name, "x5t_expect"))
@@ -1019,8 +1019,8 @@ x5_multiplier 100
 <<wait(9)>>; x5t_name PerClass; x5_multiplier 0
 <<wait(9)>>; x5t_spawn {'DoomImp':'1','ZombieMan':'1'}
 <<wait(9)>>; map map01
-<<wait(9)>>; netevent x5r{'DoomImp':'300','ZombieMan':'500'}
 <<wait(9)>>; closemenu
+<<wait(9)>>; netevent x5r{'DoomImp':'300','ZombieMan':'500'}
 <<wait(9)>>; netevent x5t_expect{'DoomImp':'3','ZombieMan':'5'}
 
 <<wait(9)>>; x5t_name RandomSpawner; x5_multiplier 200
