@@ -98,7 +98,7 @@ jobs:
       - name: cache build dependencies
         uses: actions/cache@v6
         with:
-          path: /var/cache/apt/archives/
+          path: /var/cache/apt/archives/*.deb
           key: apt-${{ hashFiles('apt-versions.txt') }}
 
       - name: Install build dependencies
