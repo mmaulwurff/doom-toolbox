@@ -87,16 +87,28 @@ jobs:
 
     env:
       DT_ENGINE: ${{ matrix.engine.bin }}
+      APT_DEPENDENCIES: emacs-nox espeak-ng libespeak1 ffmpeg libfuse2t64
 
     steps:
+      - name: Get build dependencies versions
+        run: |
+          sudo apt-get update
+          sudo apt-cache policy > apt-versions.txt
+
+      - name: cache build dependencies
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/apt/archives/
+          key: apt-${{ hashFiles('apt-versions.txt') }}
+
       - name: Install build dependencies
         id: install-build-dependencies
         background: true
         # espeak-ng, libespeak1: for pyttsx3
         # ffmpeg: for python-ffmpeg
+        # libfuse2t64: for AppImage
         run: |
-          sudo apt-get update
-          sudo apt-get --quiet --no-install-recommends install emacs-nox espeak-ng libespeak1 ffmpeg
+          sudo apt-get --quiet --no-install-recommends install ${{ env.APT_DEPENDENCIES }}
 
       - name: Cache engine
         id: cache-engine
@@ -144,7 +156,6 @@ jobs:
         if: ${{ contains(matrix.engine.download-target, '.AppImage') }}
         id: set-up-appimage-engine
         run: |
-          sudo apt-get --quiet --no-install-recommends install libfuse2t64
           chmod +x ${{ matrix.engine.download-target }}
 
       - name: Build
