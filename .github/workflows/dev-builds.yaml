@@ -94,6 +94,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-cache policy > apt-versions.txt
+          sudo chmod +rw /var/cache/apt/archives/
 
       - name: cache build dependencies
         uses: actions/cache@v6
