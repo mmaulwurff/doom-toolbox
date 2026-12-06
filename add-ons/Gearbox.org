@@ -1341,7 +1341,7 @@ class gb_EventProcessor
 
     if (event.name == "gb_rotate_weapon_priority")
       return gb_Input.RotateWeaponPriority;
-    if (event.name == "gb_rotate_weapon_slot"    )
+    if (event.name == "gb_rotate_weapon_slot")
       return gb_Input.RotateWeaponSlot;
 
     return gb_Input.Nothing;
@@ -2099,6 +2099,7 @@ struct gb_ExternalEvent
     User3,
     User4,
     Toggle,
+    OpenMenu,
   }
 
   int type;
@@ -2126,6 +2127,7 @@ struct gb_ExternalEvent
 
     case Use:
     case Toggle:
+    case OpenMenu:
       self.name = gb_su.unwrap(tokens[1]);
       break;
 
@@ -2186,6 +2188,7 @@ struct gb_ExternalEvent
     case User3:          return string.format("gb_user3");
     case User4:          return string.format("gb_user4");
     case Toggle:         return string.format("gb_toggle:%s", self.name);
+    case OpenMenu:       return string.format("gb_open_menu:%s", self.name);
     }
 
     Object.throwAbortException("ERROR: unknown event type: %d", type);
@@ -2207,6 +2210,7 @@ struct gb_ExternalEvent
     if (token == "+user3") return User3;
     if (token == "+user4") return User4;
     if (token == "toggle") return Toggle;
+    if (token == "openmenu") return OpenMenu;
 
     Object.throwAbortException("ERROR: unknown external event type: %s", token);
     return Network;
@@ -2259,7 +2263,8 @@ class gb_Sender
     int arg3 = event.args[2];
     string eventString = event.compose();
 
-    if (event.type == gb_ExternalEvent.Interface)
+    if (event.type == gb_ExternalEvent.Interface
+        || event.type == gb_ExternalEvent.OpenMenu)
       EventHandler.sendInterfaceEvent(consolePlayer, eventString, arg1, arg2, arg3);
     else
       EventHandler.sendNetworkEvent(eventString, arg1, arg2, arg3);
@@ -3098,13 +3103,14 @@ Action support status:
 
 - Yes: engine actions: reload, zoom, user1-4
 - Engine events:
-  - Yes: ~netevent~, ~interfaceevent~
+  - Yes?: ~netevent~, ~interfaceevent~: except events checked for ~isManual~
   - No: ~event~: the engine doesn't have a way to call an ~event~ from ZScript
 - ACS events:
   - Yes?: ~puke~, ~acs~: need testing on real uses
   - Yes: ~pukename~, ~acsn~
 - Yes: inventory item ~use~
-- Yes: toggle ~Cvar~: note: changing a user Cvar won't save it to the config
+- Yes: Cvar ~toggle~: note: changing a user Cvar won't save it to the config
+- Yes: ~openmenu~
 
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_action_menu.zs
 
@@ -3229,7 +3235,7 @@ private static ui bool isEvent(string command)
   {
     "netevent ", "interfaceevent ",
     "puke ", "acs ", "pukename ", "acsn ",
-    "use ", "toggle "
+    "use ", "toggle ", "openmenu "
   };
   foreach (event : PART_EVENTS)
     if (command.left(event.length()) ~== event) return true;
@@ -4362,6 +4368,12 @@ override void consoleProcess(ConsoleEvent event)
       || !mIsInitialized
       || isDisabledOnAutomap()
       || (isPlayerFrozen() && mActivity.isNone())) return;
+
+  if (event.name.left(12) == "gb_open_menu")
+  {
+    Menu.setMenu(event.name.mid(13));
+    return;
+  }
 
   switch (gb_EventProcessor.process(event, mOptions.isSelectOnKeyUp()))
   {
@@ -6736,6 +6748,7 @@ Control "acs", "acs 8"
 Control "acsn", "acsn gbt9"
 Control "use", "use gbt10"
 Control "toggle", "toggle gbt14"
+Control "menu", "openmenu gbt16"
 
 Control "use with space", "use \"gbt 13\""
 Control "NeTeVeNt", "NeTeVeNt gbt11"
@@ -6755,11 +6768,13 @@ ensure(viewModel, "acs", "acs 8");
 ensure(viewModel, "acsn", "acsn gbt9");
 ensure(viewModel, "use", "use gbt10");
 ensure(viewModel, "toggle", "toggle gbt14");
-ensure(viewModel, "gbt15", "netevent gbt15");
+ensure(viewModel, "menu", "openmenu gbt16");
 
 ensure(viewModel, "use with space", "use \"gbt 13\"");
 ensure(viewModel, "NeTeVeNt", "NeTeVeNt gbt11");
 ensure(viewModel, "semicolon", "netevent semicolon;");
+
+ensure(viewModel, "gbt15", "netevent gbt15");
 #+end_src
 
 *** Filtered controls
