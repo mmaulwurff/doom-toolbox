@@ -1596,9 +1596,7 @@ class gb_InventoryMenu
   {
     if (index == -1) return false;
 
-    setSelectedIndexImpl(index);
-
-    return true;
+    return setSelectedIndexImpl(index);
   }
 
   ui int getSelectedIndex() const
@@ -1615,23 +1613,24 @@ class gb_InventoryMenu
     return 0;
   }
 
-  private ui void setSelectedIndexImpl(int index)
+  private ui bool setSelectedIndexImpl(int index)
   {
     int i = 0;
     PlayerPawn pawn = players[consolePlayer].mo;
     for (let item = pawn.inv; item != NULL; item = item.inv)
     {
       if (!item.bInvBar) continue;
-      if (i == index)
+      if (i == index && pawn.invSel != item)
       {
         pawn.invSel = item;
-        break;
+        if (mOptions.isPrintSelection() && 0 <= index && index < getItemsNumber())
+          Console.printf("%s", pawn.invSel.getTag());
+        return true;
       }
       ++i;
     }
 
-    if (mOptions.isPrintSelection() && 0 <= index && index < getItemsNumber())
-      Console.printf("%s", pawn.invSel.getTag());
+    return false;
   }
 
   ui void fill(out gb_ViewModel viewModel)
@@ -3126,9 +3125,10 @@ class gb_ActionMenu
 
 #+begin_src c :noweb-ref gb_ActionMenu-body
 
-static gb_ActionMenu from()
+static gb_ActionMenu from(gb_Options options)
 {
   let result = new("gb_ActionMenu");
+  result.mOptions = options;
   return result;
 }
 #+end_src
@@ -3136,6 +3136,8 @@ static gb_ActionMenu from()
 **** Variables
 
 #+begin_src c :noweb-ref gb_ActionMenu-body
+
+private gb_Options mOptions;
 
 private ui bool mIsInitialized;
 private ui int  mSelectedIndex;
@@ -3420,9 +3422,13 @@ ui int getSelectedIndex() const
 
 ui bool setSelectedIndex(int index)
 {
-  if (index == -1) return false;
+  if (index == -1 || mSelectedIndex == index) return false;
 
   mSelectedIndex = index;
+
+  if (mOptions.isPrintSelection())
+    Console.printf("%s", StringTable.localize(mNames[mSelectedIndex]));
+
   return true;
 }
 #+end_src
@@ -4983,7 +4989,7 @@ private void initialize()
   mWeaponMenu      = gb_WeaponMenu.from(weaponData, mOptions);
   gb_CustomWeaponOrderStorage.applyOperations(mWeaponSetHash, mWeaponMenu);
   mInventoryMenu   = gb_InventoryMenu.from(mOptions);
-  mActionMenu      = gb_ActionMenu.from();
+  mActionMenu      = gb_ActionMenu.from(mOptions);
 
   mActivity        = gb_Activity.from();
   mFadeInOut       = gb_FadeInOut.from();
@@ -6703,7 +6709,7 @@ OptionMenu gbt_Actions
 
 #+begin_src c :noweb-ref gbt_EventHandler.uiTick-body
 {
-  let actionMenu = gb_ActionMenu.from();
+  let actionMenu = gb_ActionMenu.from(gb_Options.from());
   actionMenu.initializeFromUi();
   gb_ViewModel viewModel;
   actionMenu.fill(viewModel);
