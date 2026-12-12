@@ -4867,7 +4867,6 @@ private ui void openActions(int openViewType)
     return;
   }
 
-  mWeaponMenu.setSelectedIndex(mActionMenu.getSelectedIndex());
   mSounds.playOpen();
   mActivity.openActions(openViewType);
 }
