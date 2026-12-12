@@ -15,26 +15,38 @@ SPDX-License-Identifier = "BSD-3-Clause"
 
 # https://github.com/vale-cli/Microsoft
 [[annotations]]
-path = "vale/vale-Microsoft-v0-15-0.zip"
+path = "vale/vale-Microsoft-v0-16-0.zip"
 SPDX-FileCopyrightText = "Copyright (c) 2018 - 2019 Joseph Kato"
 SPDX-License-Identifier = "MIT"
 
 # https://github.com/vale-cli/alex
 [[annotations]]
-path = "vale/vale-alex-v0-2-3.zip"
+path = "vale/vale-alex-v0-3-1.zip"
 SPDX-FileCopyrightText = "Copyright (c) 2020 errata.ai"
+SPDX-License-Identifier = "MIT"
+[[annotations]]
+path = "vale/vale-alex-v0-3-1.zip"
+SPDX-FileCopyrightText = "Copyright (c) 2015 Titus Wormer <tituswormer@gmail.com>"
 SPDX-License-Identifier = "MIT"
 
 # https://github.com/vale-cli/proselint
 [[annotations]]
-path = "vale/vale-proselint-v0-3-4.zip"
+path = "vale/vale-proselint-v0-4-2.zip"
 SPDX-FileCopyrightText = "Copyright (c) 2019, errata.ai"
+SPDX-License-Identifier = "BSD-3-Clause"
+[[annotations]]
+path = "vale/vale-proselint-v0-4-2.zip"
+SPDX-FileCopyrightText = "Copyright © 2014–2015, Jordan Suchow, Michael Pacer, and Lara A. Ross"
 SPDX-License-Identifier = "BSD-3-Clause"
 
 # https://github.com/vale-cli/write-good
 [[annotations]]
-path = "vale/vale-write-good-v0-4-1.zip"
+path = "vale/vale-write-good-v0-5-2.zip"
 SPDX-FileCopyrightText = "Copyright (c) 2019 errata.ai"
+SPDX-License-Identifier = "MIT"
+[[annotations]]
+path = "vale/vale-write-good-v0-5-2.zip"
+SPDX-FileCopyrightText = "Copyright (c) 2014 Brian Ford"
 SPDX-License-Identifier = "MIT"
 
 # https://github.com/ChrisChinchilla/Openly

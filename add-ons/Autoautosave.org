@@ -142,7 +142,7 @@ v2.0.0
 
 v1.6.3
 - 2025-03-08 fix compatibility with GZDoom 4.14.1
-- 2022-08-13 A few ~language.txt~ changes
+- 2022-08-13 ~language.txt~ changes
 - 2022-08-13 Localize ~aas_event.zs~ strings
 
 v1.6.2

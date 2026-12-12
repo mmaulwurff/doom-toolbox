@@ -80,7 +80,7 @@ almost at the right typing position.
 ** Compatibility
 
 Typist.pk3 isn't coded specifically for any game, so there is a chance it's
-compatible with many UZDoom mods and games.
+compatible with some UZDoom mods and games.
 
 - Typist.pk3 won't play well with mods and games which rely on melee combat:
   Typist.pk3 will only aim and fire, not move.
@@ -137,7 +137,7 @@ SPDX-License-Identifier: BSD-3-Clause
 #+begin_src c :tangle ../build/Typist.pk3/zscript/tt_lp_LazyPointsParameters.zs
 // <<license>>
 #+end_src
-#+begin_src c :tangle ../build/Typist.pk3/zscript/tt_activatable.zs
+#+begin_src c :tangle ../build/Typist.pk3/zscript/tt_activable.zs
 // <<license>>
 #+end_src
 #+begin_src c :tangle ../build/Typist.pk3/zscript/tt_event_handler.zs
@@ -535,7 +535,7 @@ class tt_PlayerSupervisor : tt_PlayerHandler
     let inputManager = tt_PassThroughInputManager
       .of(tt_InputByModeManager.of(modeSource, playerInput));
 
-    Array<tt_Activatable> commands = {
+    Array<tt_Activable> commands = {
       tt_PassThrough.of(inputManager,
                         tt_StringCvar.of(playerSource, "tt_command_pass_through"))
     };
@@ -1241,15 +1241,15 @@ class tt_Firer : tt_WorldChanger
 }
 #+end_src
 
-* Activatable
+* Activable
 
-** Activatable
+** Activable
 
-#+begin_src c :tangle ../build/Typist.pk3/zscript/tt_activatable.zs
+#+begin_src c :tangle ../build/Typist.pk3/zscript/tt_activable.zs
 
 // This interface represents a game element that can be activated by the same
 // way the target is damaged. Such elements can be considered generic targets.
-class tt_Activatable abstract
+class tt_Activable abstract
 {
   abstract void activate();
 
@@ -1263,9 +1263,9 @@ class tt_Activatable abstract
 
 #+begin_src c :tangle ../build/Typist.pk3Test/zscript/mocks.zs
 
-class tt_ActivatableMock : tt_Activatable
+class tt_ActivableMock : tt_Activable
 {
-  static tt_ActivatableMock of() { return new("tt_ActivatableMock"); }
+  static tt_ActivableMock of() { return new("tt_ActivableMock"); }
 
   mixin tt_Mock;
   <<mock-method("void", "activate")>>
@@ -1276,9 +1276,9 @@ class tt_ActivatableMock : tt_Activatable
 
 ** Pass through
 
-#+begin_src c :tangle ../build/Typist.pk3/zscript/tt_activatable.zs
+#+begin_src c :tangle ../build/Typist.pk3/zscript/tt_activable.zs
 
-class tt_PassThrough : tt_Activatable
+class tt_PassThrough : tt_Activable
 {
   static tt_PassThrough of(tt_PassThroughInputManager passThroughInputManager,
                            tt_StringCvar passThroughSetting)
@@ -1315,13 +1315,13 @@ class tt_PassThrough : tt_Activatable
 
 ** Command dispatcher
 
-#+begin_src c :tangle ../build/Typist.pk3/zscript/tt_activatable.zs
+#+begin_src c :tangle ../build/Typist.pk3/zscript/tt_activable.zs
 
-// Contains Activatables and activates() ones with commands matching answer.
-class tt_CommandDispatcher : tt_Activatable
+// Contains Activables and activates() ones with commands matching answer.
+class tt_CommandDispatcher : tt_Activable
 {
   static tt_CommandDispatcher of(tt_AnswerSource       answerSource,
-                                 Array<tt_Activatable> activatables,
+                                 Array<tt_Activable>   activables,
                                  tt_AnswerReporter     answerReporter,
                                  tt_AnswerStateSource  answerStateSource,
                                  tt_BoolSetting        fastConfirmation)
@@ -1329,7 +1329,7 @@ class tt_CommandDispatcher : tt_Activatable
     let result = new("tt_CommandDispatcher");
 
     result._answerSource      = answerSource;
-    result._activatables.Copy(activatables);
+    result._activables.Copy(activables);
     result._answerReporter    = answerReporter;
     result._answerStateSource = answerStateSource;
     result._fastConfirmation  = fastConfirmation;
@@ -1346,9 +1346,9 @@ class tt_CommandDispatcher : tt_Activatable
     let answer       = _answerSource.getAnswer();
     let answerString = answer.getString();
 
-    foreach (activatable : _activatables)
+    foreach (activable : _activables)
     {
-      bool isActivated = tryActivate(activatable, answerString);
+      bool isActivated = tryActivate(activable, answerString);
 
       if (isActivated)
       {
@@ -1364,11 +1364,11 @@ class tt_CommandDispatcher : tt_Activatable
   {
     _commands.clear();
 
-    foreach (activatable : _activatables)
+    foreach (activable : _activables)
     {
-      if (!activatable.isVisible()) continue;
+      if (!activable.isVisible()) continue;
 
-      let commands = activatable.getCommands();
+      let commands = activable.getCommands();
 
       uint nCommands = commands.size();
       for (uint c = 0; c < nCommands; ++c)
@@ -1383,9 +1383,9 @@ class tt_CommandDispatcher : tt_Activatable
     return true;
   }
 
-  private bool tryActivate(tt_Activatable activatable, string answer)
+  private bool tryActivate(tt_Activable activable, string answer)
   {
-    let commands = activatable.getCommands();
+    let commands = activable.getCommands();
 
     uint nCommands = commands.size();
     for (uint c = 0; c < nCommands; ++c)
@@ -1395,7 +1395,7 @@ class tt_CommandDispatcher : tt_Activatable
 
       if (isMatching)
       {
-        activatable.activate();
+        activable.activate();
         return true;
       }
     }
@@ -1404,7 +1404,7 @@ class tt_CommandDispatcher : tt_Activatable
   }
 
   private tt_AnswerSource       _answerSource;
-  private Array<tt_Activatable> _activatables;
+  private Array<tt_Activable>   _activables;
   private tt_AnswerReporter     _answerReporter;
   private tt_AnswerStateSource  _answerStateSource;
   private tt_BoolSetting        _fastConfirmation;
@@ -1426,9 +1426,9 @@ class tt_CommandDispatcher : tt_Activatable
   let commands1 = tt_Strings.of();
   let commands2 = tt_Strings.of();
   commands2.add(str);
-  env.activatable1.expect_getCommands(commands1);
-  env.activatable2.expect_getCommands(commands2);
-  env.activatable2.expect_activate();
+  env.activable1.expect_getCommands(commands1);
+  env.activable2.expect_getCommands(commands2);
+  env.activable2.expect_activate();
   env.answerReporter.expect_reportMatch();
   env.answerStateSource.expect_getAnswerState(tt_AnswerState.Ready);
   env.answerStateSource.expect_reset();
@@ -1448,10 +1448,10 @@ class tt_CommandDispatcher : tt_Activatable
   commands1.add("2");
   commands2.add("3");
   commands2.add("4");
-  env.activatable1.expect_getCommands(commands1);
-  env.activatable2.expect_getCommands(commands2);
-  env.activatable1.expect_isVisible(true);
-  env.activatable2.expect_isVisible(true);
+  env.activable1.expect_getCommands(commands1);
+  env.activable2.expect_getCommands(commands2);
+  env.activable1.expect_isVisible(true);
+  env.activable2.expect_isVisible(true);
 
   let allCommands = env.commandDispatcher.getCommands();
   let size        = allCommands.size();
@@ -1478,15 +1478,15 @@ class tt_CommandDispatcherTestEnvironment
   static tt_CommandDispatcherTestEnvironment of()
   {
     let result = new("tt_CommandDispatcherTestEnvironment");
-    result.activatable1      = tt_ActivatableMock.of();
-    result.activatable2      = tt_ActivatableMock.of();
-    Array<tt_Activatable> activatables = {result.activatable1, result.activatable2};
+    result.activable1        = tt_ActivableMock.of();
+    result.activable2        = tt_ActivableMock.of();
+    Array<tt_Activable> activables = {result.activable1, result.activable2};
     result.answerSource      = tt_AnswerSourceMock     .of();
     result.answerReporter    = tt_AnswerReporterMock   .of();
     result.answerStateSource = tt_AnswerStateSourceMock.of();
     result.fastConfirmation  = tt_BoolSettingMock.of();
     result.commandDispatcher = tt_CommandDispatcher.of(result.answerSource,
-                                                       activatables,
+                                                       activables,
                                                        result.answerReporter,
                                                        result.answerStateSource,
                                                        result.fastConfirmation);
@@ -1495,16 +1495,16 @@ class tt_CommandDispatcherTestEnvironment
 
   tt_Satisfaction getSatisfaction() const
   {
-    return activatable1.getSatisfaction()
-      .add(activatable2.getSatisfaction())
+    return activable1.getSatisfaction()
+      .add(activable2.getSatisfaction())
       .add(answerSource.getSatisfaction())
       .add(answerReporter.getSatisfaction())
       .add(answerStateSource.getSatisfaction())
       .add(fastConfirmation.getSatisfaction());
   }
 
-  tt_ActivatableMock activatable1;
-  tt_ActivatableMock activatable2;
+  tt_ActivableMock activable1;
+  tt_ActivableMock activable2;
   tt_AnswerSourceMock answerSource;
   tt_AnswerReporterMock answerReporter;
   tt_AnswerStateSourceMock answerStateSource;
@@ -6398,7 +6398,7 @@ class tt_InfoPanel : tt_View
 {
   static tt_InfoPanel of(tt_ModeSource        modeSource,
                          tt_AnswerSource      answerSource,
-                         tt_Activatable       activatable,
+                         tt_Activable         activable,
                          tt_KnownTargetSource knownTargetSource,
                          tt_IntSetting        scaleSetting,
                          Font aFont)
@@ -6407,7 +6407,7 @@ class tt_InfoPanel : tt_View
 
     result._modeSource   = modeSource;
     result._answerSource = answerSource;
-    result._activatable  = activatable;
+    result._activable    = activable;
     result._targetSource = knownTargetSource;
     result._scaleSetting = scaleSetting;
     result._font         = aFont;
@@ -6419,7 +6419,7 @@ class tt_InfoPanel : tt_View
   {
     let targets      = _targetSource.getTargets();
     let targetCount  = targets.size();
-    let commands     = _activatable.getCommands();
+    let commands     = _activable.getCommands();
     let commandCount = commands.size();
     if (targetCount == 0 && commandCount == 0) return;
 
@@ -6545,7 +6545,7 @@ class tt_InfoPanel : tt_View
 
   private tt_ModeSource        _modeSource;
   private tt_AnswerSource      _answerSource;
-  private tt_Activatable       _activatable;
+  private tt_Activable         _activable;
   private tt_KnownTargetSource _targetSource;
   private tt_IntSetting        _scaleSetting;
 

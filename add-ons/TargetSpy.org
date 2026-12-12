@@ -30,7 +30,7 @@ Features:
 - text crosshair with options and PreciseCrosshair support.
 
 The crosshair elements are configurable. Set them to space to disable an element.
-Try these characters and many others (copy and paste them into ~ts_crosshair_top~,
+Try these characters (copy and paste them into ~ts_crosshair_top~,
 ~ts_crosshair_center~, or ~ts_crosshair_bottom~ CVars in the config):
 ⋄ ∘ ○ ◯ ╭ ╮ ╯ ╰ ┌ ┐ └ ┘ ┏ ┓ ┗ ┛ ╔ ╗ ╚ ╝ ▛ ▜ ▙ ▟ ∧ ∨ ∩ ∪ ✚ ✛ ✜
 
@@ -505,7 +505,7 @@ SpaceCow
 SpaceCowFloating
 #+end_src
 
-???
+Source unknown
 #+begin_src text :tangle ../build/TargetSpy/ts_blocklist.txt
 ShieldDefense
 ShieldDefense2
@@ -2064,7 +2064,7 @@ class ts_Classes
 
 *** Follower classes
 
-???
+Source unknown
 #+begin_src c :tangle ../build/TargetSpy/ts_followers.txt
 HeadshotTargetZombie
 HeadshotTargetEliteZombie

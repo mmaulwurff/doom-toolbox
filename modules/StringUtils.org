@@ -492,9 +492,6 @@ class NAMESPACE_Description
 }
 #+end_src
 
-Optimization opportunity: ~add*~ functions append to a private string, not an array.
-Compose just returns it.
-
 *** ~compose~
 
 #+begin_src c :noweb-ref DescriptionBody

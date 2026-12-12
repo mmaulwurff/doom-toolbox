@@ -329,7 +329,7 @@ class dd_Troublemaker : EventHandler
 
     // Interestingly, the
     //players[consolePlayer].mo = NULL;
-    // just crashed GZDoom. Don't ever do that!
+    // just crashed GZDoom. Don't ever do that.
   }
 
   private void nullifySpawnedThing()
