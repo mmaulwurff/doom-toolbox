@@ -4316,6 +4316,13 @@ class gb_EventHandler : EventHandler
 }
 #+end_src
 
+*** On register
+
+#+begin_src c :noweb-ref event-handler-body
+
+override void onRegister() { setOrder(1); }
+#+end_src
+
 *** World tick
 
 #+begin_src c :noweb-ref event-handler-body
