@@ -23,7 +23,7 @@ Typist.pk3 is a part of [[https://github.com/mmaulwurff/doom-toolbox/ ][DoomTool
 
 ** How to play
 
-The default game mode is Exploration. It's like normal game play, except when you
+The default game mode is Exploration. It's like normal game play until you
 find enemies. When there are enemies, the game switches to Combat mode. In Combat
 mode, instead of aiming and firing, you type. What to type is displayed on screen.
 When what you type matches with an enemy, Typist.pk3 aims and fires for you. The

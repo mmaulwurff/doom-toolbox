@@ -4,7 +4,7 @@
 #+title: Where are the project files?
 
 DoomToolbox projects are written as Emacs Org mode literate project files. See [[../README.org::Build][Build]]
-section in the Readme for how to extract source files from .org files. See [[file:OrgCheatSheet.org][Org Cheat
+section in the Readme for how to make source files from .org files. See [[file:OrgCheatSheet.org][Org Cheat
 Sheet]] for Org mode syntax.
 
 * Pros
@@ -28,8 +28,7 @@ Your project's main programming language can be extended with a scripting langua
 like Python or Emacs Lisp, which can be used to generate code. Great for boilerplate
 code.
 
-Features of macros in Emacs Lisp inside an Org file that I haven't found in other
-literal project systems:
+Important features of macros in Emacs Lisp inside an Org file:
 - access to the whole text of the tangled file (for whole project analysis),
 - shared environment across macro invocations (for counters).
 
@@ -47,12 +46,13 @@ supported.
 
 ** Limited text editor choice
 
-The best text editor choice for Org files is Emacs. Some other text editors have
+The best text editor for Org files is Emacs. Some other text editors have
 plugins with varying level of support.
 
 ** Limited project size
 
-Emacs may become less responsive with big and complex Org mode files. Projects with
+Emacs may become less responsive with big and complex Org mode files, especially
+in big code blocks. Projects with
 big feature scope will be difficult to understand as one file. But, maybe it's a good
 thing, and helps prevent feature creep?
 

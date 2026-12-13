@@ -157,7 +157,7 @@ files and directories there.
 ⚠ !WARNING!
 - Scons scripts contain code. Only run ~scons~ for projects you trust.
 - Org files may contain code, extracting the source files may execute it. Only
-  extract files from Org files from the sources you trust.
+  process Org files from the sources you trust.
 
 Tests use [[https://github.com/fragglet/miniwad ][Miniwad]]: minimalist IWAD internally.
 

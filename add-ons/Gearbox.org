@@ -302,7 +302,7 @@ v0.7.0
 v0.6.0
 - fix VM abort in text view when no weapons
 - add plain text view
-- fix: take into account weapon scaling properties for icons
+- fix: respect weapon scaling properties for icons
 - fix: SWWM GZ - two Explodium guns can be selected
 - fix: velocity after freezing was restored even if freezing is off
 - fix: unblock mouse input in Blocks view
