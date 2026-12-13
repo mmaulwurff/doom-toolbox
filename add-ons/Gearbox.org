@@ -246,6 +246,7 @@ SPDX-License-Identifier: GPL-3.0-only
 - added selection highlighting in the wheel
 - added action menu
 - use only the first line of multiline tags
+- added weapon key intercept override
 
 v0.8.1
 - expand "reverse cycling order" behavior
@@ -596,8 +597,8 @@ OptionMenu gb_BehaviorOptions
 
   StaticText ""
   StaticText "$CNTRLMNU_WEAPONS"
-  Option     "$GB_OPEN_ON_PREV_NEXT", gb_open_on_scroll, gb_OpenViewTypeValues
-  Option     "$GB_OPEN_ON_SLOT",      gb_open_on_slot,   gb_OpenViewTypeValues
+  Option     "$GB_OPEN_ON_PREV_NEXT", gb_open_on_scroll, gb_OpenWeaponViewTypeValues
+  Option     "$GB_OPEN_ON_SLOT",      gb_open_on_slot,   gb_OpenWeaponViewTypeValues
   StaticText ""
   Option     "$GB_REVERSE_SLOT_CYCLE_ORDER", gb_reverse_slot_cycle_order, OffOn
   Option     "$GB_SELECT_FIRST_SLOT_WEAPON", gb_select_first_slot_weapon, OnOff
@@ -607,7 +608,9 @@ OptionMenu gb_BehaviorOptions
 
   StaticText ""
   StaticText "$CNTRLMNU_INVENTORY"
-  Option "$GB_OPEN_ON_PREV_NEXT", gb_open_inventory_on_scroll, gb_OpenViewTypeValues
+  Option "$GB_OPEN_ON_PREV_NEXT",
+    gb_open_inventory_on_scroll,
+    gb_OpenInventoryViewTypeValues
 }
 
 OptionValue gb_FreezeValues
@@ -617,7 +620,17 @@ OptionValue gb_FreezeValues
   <<FREEZE_PLAYER>>, "$GB_PLAYER"
 }
 
-OptionValue gb_OpenViewTypeValues
+OptionValue gb_OpenWeaponViewTypeValues
+{
+  <<OPEN_VIEW_TYPE_VERY_OFF>>, "$GB_VIEW_TYPE_VERY_OFF"
+  <<OPEN_VIEW_TYPE_OFF>>, "$OPTVAL_OFF"
+  <<OPEN_VIEW_TYPE_DEFAULT>>, "$OPTVAL_DEFAULT"
+  <<OPEN_VIEW_TYPE_BLOCKY>>, "$GB_BLOCKY_VIEW"
+  <<OPEN_VIEW_TYPE_WHEEL>>, "$GB_WHEEL_VIEW"
+  <<OPEN_VIEW_TYPE_TEXT>>, "$GB_TEXT_VIEW"
+}
+
+OptionValue gb_OpenInventoryViewTypeValues
 {
   <<OPEN_VIEW_TYPE_OFF>>, "$OPTVAL_OFF"
   <<OPEN_VIEW_TYPE_DEFAULT>>, "$OPTVAL_DEFAULT"
@@ -639,6 +652,9 @@ OptionValue gb_OpenViewTypeValues
 2
 #+end_src
 
+#+begin_src c :noweb-ref OPEN_VIEW_TYPE_VERY_OFF
+-1
+#+end_src
 #+begin_src c :noweb-ref OPEN_VIEW_TYPE_OFF
 0
 #+end_src
@@ -4591,40 +4607,49 @@ private ui bool processInputInNone(int input, int slot)
 private ui bool processSelectPreviousWeaponInNone()
 {
   int openViewType = mOptions.getOpenOnScroll();
-  if (openViewType != <<OPEN_VIEW_TYPE_OFF>>)
+  switch (openViewType)
   {
-    openWeapons(openViewType);
-    mWeaponMenu.selectPrevWeapon();
-  }
-  else
-  {
+  case <<OPEN_VIEW_TYPE_OFF>>:
     mWeaponMenu.selectPrevWeapon();
     gb_Sender.sendSelectEvent(mWeaponMenu.confirmSelection());
-  }
+    return true;
 
-  return true;
+  case <<OPEN_VIEW_TYPE_VERY_OFF>>:
+    return false;
+
+  default:
+    openWeapons(openViewType);
+    mWeaponMenu.selectPrevWeapon();
+    return true;
+  }
 }
 
 private ui bool processSelectNextWeaponInNone()
 {
   int openViewType = mOptions.getOpenOnScroll();
-  if (openViewType != <<OPEN_VIEW_TYPE_OFF>>)
+  switch (openViewType)
   {
-    openWeapons(openViewType);
-    mWeaponMenu.selectNextWeapon();
-  }
-  else
-  {
+  case <<OPEN_VIEW_TYPE_OFF>>:
     mWeaponMenu.selectNextWeapon();
     gb_Sender.sendSelectEvent(mWeaponMenu.confirmSelection());
-  }
+    return true;
 
-  return true;
+  case <<OPEN_VIEW_TYPE_VERY_OFF>>:
+    return false;
+
+  default:
+    openWeapons(openViewType);
+    mWeaponMenu.selectNextWeapon();
+    return true;
+  }
 }
 
 private ui bool processSelectSlotInNone(int slot)
 {
   int openViewType = mOptions.getOpenOnSlot();
+  if (openViewType == <<OPEN_VIEW_TYPE_VERY_OFF>>)
+    return false;
+
   if (openViewType == <<OPEN_VIEW_TYPE_OFF>>)
   {
     tickIf(mWeaponMenu.selectSlot(slot));
