@@ -51,14 +51,14 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install -r tools/requirements-dev.txt
+          pip install --requirement tools/requirements-dev.txt
 
       - name: Wait for prek
         wait: cache-prek
 
       - name: Check prek hooks
         run: |
-          prek run -a
+          prek run --all-files --verbose
 
   test:
     needs: hooks
@@ -132,7 +132,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install -r tools/requirements-dev.txt
+          pip install --requirement tools/requirements-dev.txt
 
       - name: Wait for engine cache
         wait: cache-engine
@@ -151,7 +151,7 @@ jobs:
         background: true
         run: |
           sudo apt-get --quiet --no-install-recommends install libpulse0 libsdl2-2.0-0 libvorbisenc2 libopus0 libmpg123-0 libmp3lame0
-          sudo dpkg -i ${{ matrix.engine.download-target }}
+          sudo dpkg --install ${{ matrix.engine.download-target }}
 
       - name: Set up AppImage engine
         if: ${{ contains(matrix.engine.download-target, '.AppImage') }}
@@ -161,14 +161,14 @@ jobs:
 
       - name: Build
         run: |
-          scons -j 4 $(for f in add-ons/* modules/*; do echo $(basename $f ".org"); done)
+          scons --jobs=4 $(for f in add-ons/* modules/*; do echo $(basename $f ".org"); done)
 
       - name: Wait for the engine
         wait: [set-up-deb-engine, set-up-appimage-engine]
 
       - name: Check compatibility
         run: |
-          xvfb-run --server-args "-screen 0 640x480x24" --auto-servernum scons -j 4 CheckCompatibility
+          xvfb-run --server-args "-screen 0 640x480x24" --auto-servernum scons --jobs=4 CheckCompatibility
 
       - name: Test
         run: |
@@ -225,7 +225,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install -r tools/requirements-dev.txt
+          pip install --requirement tools/requirements-dev.txt
 
       - name: Configure pages
         uses: actions/configure-pages@v6
@@ -235,7 +235,7 @@ jobs:
 
       - name: Build HTML
         run: |
-          scons -j 4 HtmlAll
+          scons --jobs=4 HtmlAll
 
       - name: Upload pages
         uses: actions/upload-pages-artifact@v5
@@ -284,14 +284,14 @@ jobs:
       - name: Install Python dependencies
         shell: bash
         run: |
-          pip install -r tools/requirements-dev.txt
+          pip install --requirement tools/requirements-dev.txt
 
       - name: Wait for prek
         wait: cache-prek
 
       - name: Check prek hooks
         run: |
-          prek run -a
+          prek run --all-files --verbose
 
       - name: Wait for emacs cache
         wait: cache-emacs
@@ -305,7 +305,7 @@ jobs:
       #  At least check that scons works.
       - name: Build
         run: |
-          scons -j 4 Pk3All
+          scons --jobs=4 Pk3All
           Get-ChildItem -Path build
           Write-Host "current user:"
           Write-Host $(whoami)
