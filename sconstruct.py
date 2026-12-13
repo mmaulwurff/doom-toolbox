@@ -180,11 +180,8 @@ def add_pack_target(org_file, main_target):
     return git.Repo().head.object.hexsha[:10]
 
   def pack(target, source, env):
-    shutil.copytree(
-      'documentation',
-      build_path / 'documentation',
-      dirs_exist_ok=True,
-    )
+    acknowledgments = 'Acknowledgments.org'
+    shutil.copy('documentation/' + acknowledgments, build_path / acknowledgments)
     shutil.copy(org_file, build_path / 'README.org')
 
     licenses_path = build_path / 'LICENSES'
