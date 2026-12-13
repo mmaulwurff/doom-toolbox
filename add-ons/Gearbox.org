@@ -245,6 +245,7 @@ SPDX-License-Identifier: GPL-3.0-only
 - inventory menu now uses the engine item selection
 - added selection highlighting in the wheel
 - added action menu
+- use only the first line of multiline tags
 
 v0.8.1
 - expand "reverse cycling order" behavior
@@ -1625,7 +1626,7 @@ class gb_InventoryMenu
       {
         pawn.invSel = item;
         if (mOptions.isPrintSelection() && 0 <= index && index < getItemsNumber())
-          Console.printf("%s", pawn.invSel.getTag());
+          Console.printf("%s", makeShortTag(item.getTag()));
         return true;
       }
       ++i;
@@ -1641,10 +1642,9 @@ class gb_InventoryMenu
     {
       if (!item.bInvBar) continue;
 
-      string tag = item.getTag();
       TextureID icon =
         BaseStatusBar.getInventoryIcon(item, BaseStatusBar.DI_AltIconFirst);
-      viewModel.tags        .push(tag);
+      viewModel.tags        .push(makeShortTag(item.getTag()));
       viewModel.classes     .push(item.getClassName());
       viewModel.slots       .push(index + 1);
       viewModel.indices     .push(index);
@@ -1673,6 +1673,11 @@ class gb_InventoryMenu
     }
 
     viewModel.selectedIndex = getSelectedIndex();
+  }
+
+  private static string makeShortTag(string tag)
+  {
+    return tag.left(tag.indexOf("\n") - 1);
   }
 
   static int getItemsNumber()
