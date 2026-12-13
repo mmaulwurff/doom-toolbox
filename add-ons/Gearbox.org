@@ -1626,7 +1626,7 @@ class gb_InventoryMenu
       {
         pawn.invSel = item;
         if (mOptions.isPrintSelection() && 0 <= index && index < getItemsNumber())
-          Console.printf("%s", makeShortTag(item.getTag()));
+          Console.printf("%s", gb_su.getFirstLine(item.getTag()));
         return true;
       }
       ++i;
@@ -1644,7 +1644,7 @@ class gb_InventoryMenu
 
       TextureID icon =
         BaseStatusBar.getInventoryIcon(item, BaseStatusBar.DI_AltIconFirst);
-      viewModel.tags        .push(makeShortTag(item.getTag()));
+      viewModel.tags        .push(gb_su.getFirstLine(item.getTag()));
       viewModel.classes     .push(item.getClassName());
       viewModel.slots       .push(index + 1);
       viewModel.indices     .push(index);
@@ -1673,11 +1673,6 @@ class gb_InventoryMenu
     }
 
     viewModel.selectedIndex = getSelectedIndex();
-  }
-
-  private static string makeShortTag(string tag)
-  {
-    return tag.left(tag.indexOf("\n") - 1);
   }
 
   static int getItemsNumber()
@@ -2682,7 +2677,7 @@ class gb_WeaponMenu
     if (mOptions.isPrintSelection() && 0 <= index && index < mWeapons.size())
     {
       let aWeapon = players[consolePlayer].mo.findInventory(mWeapons[index]);
-      Console.printf("%s", aWeapon.getTag());
+      Console.printf("%s", gb_su.getFirstLine(aWeapon.getTag()));
     }
   }
 
@@ -2950,7 +2945,7 @@ class gb_WeaponMenu
 
       if (mSelectedIndex == i) viewModel.selectedIndex = viewModel.tags.size();
 
-      viewModel.tags.push(aWeapon.getTag());
+      viewModel.tags.push(gb_su.getFirstLine(aWeapon.getTag()));
       viewModel.classes.push(aWeapon.getClassName());
       viewModel.slots.push(mSlots[i]);
       viewModel.indices.push(i);
@@ -3221,7 +3216,7 @@ ui void initializeFromUi()
   foreach (commandName : events.items)
   {
     string command = commandName.first;
-    mNames.push(commandName.second);
+    mNames.push(gb_su.getFirstLine(commandName.second));
     mCommands.push(command);
 
     let [substitute, substituteColor] = gb_ViewModel.makeIconSubstitute(command);
