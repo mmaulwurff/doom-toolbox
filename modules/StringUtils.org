@@ -14,6 +14,12 @@ The source code is available on GitHub https://github.com/mmaulwurff/doom-toolbo
 and Codeberg https://codeberg.org/m8f/doom-toolbox
 #+end_src
 
+#+begin_src c :tangle ../build/StringUtils/StringUtils.zs :exports none
+
+// <<license>>
+// <<description>>
+#+end_src
+
 * License
 
 [[file:../LICENSES/BSD-3-Clause.txt][BSD-3-Clause]]
@@ -23,15 +29,7 @@ SPDX-FileCopyrightText: © 2024 Alexander Kromm (m8f) <mmaulwurff@gmail.com>
 SPDX-License-Identifier: BSD-3-Clause
 #+end_src
 
-* Source
-
-#+begin_src c :tangle ../build/StringUtils/StringUtils.zs :exports none
-
-// <<license>>
-// <<description>>
-#+end_src
-
-** String utilities
+* String utilities
 
 This class acts as a namespace for static functions.
 
@@ -43,7 +41,7 @@ class NAMESPACE_su
 }
 #+end_src
 
-*** Join
+** Join
 
 Joins strings to a single string separated by delimiter.
 
@@ -76,7 +74,7 @@ static clearscope string join(Array<string> strings, string delimiter = ", ")
 }
 #+end_src
 
-*** Repeat
+** Repeat
 
 Repeats the specified string the specified number of times.
 
@@ -100,7 +98,7 @@ static clearscope string repeat(string aString, int times)
 }
 #+end_src
 
-*** Bool to string
+** Bool to string
 
 Writes out a boolean value.
 
@@ -118,7 +116,7 @@ static clearscope string boolToString(bool value)
 }
 #+end_src
 
-*** Is word delimiter
+** Is word delimiter
 
 #+begin_src c :noweb-ref StringUtilsBody
 
@@ -166,7 +164,7 @@ static clearscope bool isWordDelimiter(int character)
 }
 #+end_src
 
-*** Split by words
+** Split by words
 
 Splits a UTF-8 text by words. Characters considered word delimiters: ASCII control
 characters, space, comma (','), period ('.'). Delimiters aren't included in the
@@ -221,7 +219,7 @@ static clearscope void splitByWords(string text, out Array<string> words)
 }
 #+end_src
 
-*** Highlight
+** Highlight
 
 Highlights a character inside a string with a color.
 
@@ -255,7 +253,7 @@ it("highlight end", Assert("мыш\cgь\c-" == su.highlight("мышь",  3, Font
 it("highlight 4" ,  Assert("мышь"       == su.highlight("мышь",  4, Font.CR_Tan)));
 #+end_src
 
-*** Get code point at
+** Get code point at
 
 Finds a Unicode character by index. Attention: O(n).
 
@@ -285,7 +283,7 @@ static clearscope int getCodePointAt(string aString, int index)
 }
 #+end_src
 
-*** Begins with
+** Begins with
 
 #+begin_src c :noweb-ref StringUtilsBody
 
@@ -315,7 +313,7 @@ static clearscope bool beginsWith(string aString,
 }
 #+end_src
 
-*** Tokenize
+** Tokenize
 
 #+begin_src c :noweb-ref StringUtilsBody
 
@@ -414,7 +412,7 @@ static clearscope void tokenize(string input, out Array<string> tokens)
 }
 #+end_src
 
-**** Helpers
+*** Helpers
 
 #+begin_src c :noweb-ref StringUtilsBody
 
@@ -452,7 +450,7 @@ private static int getCharacterKind(int character)
 }
 #+end_src
 
-*** Unwrap
+** Unwrap
 
 Unwraps the text from double quotes.
 
@@ -481,7 +479,7 @@ static clearscope string unwrap(string input)
 }
 #+end_src
 
-** Description
+* Description
 
 #+begin_src c :tangle ../build/StringUtils/StringUtils.zs
 
@@ -492,7 +490,7 @@ class NAMESPACE_Description
 }
 #+end_src
 
-*** ~compose~
+** ~compose~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -505,7 +503,7 @@ string compose() { return NAMESPACE_su.join(mFields); }
 }
 #+end_src
 
-*** ~add~
+** ~add~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -523,7 +521,7 @@ NAMESPACE_Description add(string name, string value)
 }
 #+end_src
 
-*** ~addObject~
+** ~addObject~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -544,7 +542,7 @@ NAMESPACE_Description addObject(string name, Object anObject)
 }
 #+end_src
 
-*** ~addClass~
+** ~addClass~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -561,7 +559,7 @@ NAMESPACE_Description addClass(string name, Class aClass)
 }
 #+end_src
 
-*** ~addBool~
+** ~addBool~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -578,7 +576,7 @@ NAMESPACE_Description addBool(string name, bool value)
 }
 #+end_src
 
-*** ~addInt~
+** ~addInt~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -595,7 +593,7 @@ NAMESPACE_Description addInt(string name, int value)
 }
 #+end_src
 
-*** ~addFloat~
+** ~addFloat~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -612,7 +610,7 @@ NAMESPACE_Description addFloat(string name, double value)
 }
 #+end_src
 
-*** ~addDamageFlags~
+** ~addDamageFlags~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -644,7 +642,7 @@ NAMESPACE_Description addDamageFlags(string name, EDmgFlags flags)
 }
 #+end_src
 
-*** ~addCvar~
+** ~addCvar~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -678,7 +676,7 @@ NAMESPACE_Description addCvar(string name)
 }
 #+end_src
 
-*** ~addSpac~
+** ~addSpac~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -711,7 +709,7 @@ NAMESPACE_Description addSpac(string name, int flags)
 }
 #+end_src
 
-*** ~addLine~
+** ~addLine~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -728,7 +726,7 @@ NAMESPACE_Description addLine(string name, Line aLine)
 }
 #+end_src
 
-*** ~addSectorPart~
+** ~addSectorPart~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -753,7 +751,7 @@ NAMESPACE_Description addSectorPart(string name, SectorPart part)
 }
 #+end_src
 
-*** ~addSector~
+** ~addSector~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -770,7 +768,7 @@ NAMESPACE_Description addSector(string name, Sector aSector)
 }
 #+end_src
 
-*** ~addVector3~
+** ~addVector3~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -788,7 +786,7 @@ NAMESPACE_Description addVector3(string name, vector3 vector)
 }
 #+end_src
 
-*** ~addState~
+** ~addState~
 
 #+begin_src c :noweb-ref DescriptionBody
 
@@ -812,7 +810,7 @@ NAMESPACE_Description addState(string name, State aState)
 #+end_src
 
 # vale off
-** ASCII
+* ASCII
 # vale on
 
 #+begin_src c :tangle ../build/StringUtils/StringUtils.zs
