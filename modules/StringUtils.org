@@ -479,6 +479,23 @@ static clearscope string unwrap(string input)
 }
 #+end_src
 
+** First line
+
+#+begin_src c :noweb-ref StringUtilsBody
+
+static clearscope string getFirstLine(string input)
+{
+  return input.left(input.indexOf("\n"));
+}
+#+end_src
+#+begin_src c :noweb-ref TestsBody
+{
+  it("first line: empty", Assert(su.getFirstLine("") == ""));
+  it("first line: one", Assert(su.getFirstLine("one") == "one"));
+  it("first line: two", Assert(su.getFirstLine("one\ntwo") == "one"));
+}
+#+end_src
+
 * Description
 
 #+begin_src c :tangle ../build/StringUtils/StringUtils.zs
