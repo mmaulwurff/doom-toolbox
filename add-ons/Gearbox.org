@@ -3401,14 +3401,12 @@ ui void fill(out gb_ViewModel viewModel)
 ui bool selectPrev()
 {
   int namesCount = mNames.size();
-  mSelectedIndex = (mSelectedIndex + namesCount - 1) % namesCount;
-  return true;
+  return setSelectedIndex((mSelectedIndex + namesCount - 1) % namesCount);
 }
 
 ui bool selectNext()
 {
-  mSelectedIndex = (mSelectedIndex + 1) % mNames.size();
-  return true;
+  return setSelectedIndex((mSelectedIndex + 1) % mNames.size());
 }
 #+end_src
 
