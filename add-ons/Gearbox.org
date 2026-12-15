@@ -198,9 +198,6 @@ SPDX-License-Identifier: GPL-3.0-only
 #+begin_src c :tangle ../build/Gearbox/zscript/tools/gb_cvar.zs
 // <<license>>
 #+end_src
-#+begin_src c :tangle ../build/Gearbox/zscript/tools/gb_log.zs
-// <<license>>
-#+end_src
 #+begin_src c :tangle ../build/Gearbox/zscript/tools/gb_texture_cache.zs
 // <<license>>
 #+end_src
@@ -5262,76 +5259,24 @@ class gb_HideService : gb_Service
 
 #+begin_src c :tangle ../build/Gearbox/zscript/tools/gb_cvar.zs
 
-// This class provides access to a user or server Cvar.
-//
-// Accessing Cvars through this class is faster because calling Cvar.GetCvar()
-// is costly. This class caches the result of Cvar.GetCvar() and handles
-// loading a savegame.
 class gb_Cvar
 {
   static gb_Cvar from(string name)
   {
     let result = new("gb_Cvar");
 
-    result.mName = name;
-    result.load();
+    result.mCvar = Cvar.getCvar(name, players[consolePlayer]);
+    if (result.mCvar == NULL) throwAbortException("cvar %s not found", name);
 
     return result;
   }
 
-  string getString() { if (!mCvar) load(); return mCvar.getString(); }
-  bool   getBool()   { if (!mCvar) load(); return mCvar.getInt();    }
-  int    getInt()    { if (!mCvar) load(); return mCvar.getInt();    }
-  double getDouble() { if (!mCvar) load(); return mCvar.getFloat();  }
+  string getString() { return mCvar.getString(); }
+  bool   getBool()   { return mCvar.getInt();    }
+  int    getInt()    { return mCvar.getInt();    }
+  double getDouble() { return mCvar.getFloat();  }
 
-  private void load()
-  {
-    mCvar = Cvar.getCvar(mName, players[consolePlayer]);
-    if (mCvar == NULL) gb_Log.error(string.format("cvar %s not found", mName));
-  }
-
-  private string         mName;
-  private transient Cvar mCvar;
-}
-#+end_src
-
-*** Log
-
-#+begin_src c :tangle ../build/Gearbox/zscript/tools/gb_log.zs
-
-class gb_Log
-{
-  static void print(string s)
-  {
-    Console.printf("%s", StringTable.localize(s, false));
-  }
-
-  static void notice(string s)
-  {
-    Console.printf("[NOTICE] %s: %s", MOD_NAME, StringTable.localize(s, false));
-  }
-
-  static void error(string s)
-  {
-    Console.printf("[ERROR] %s: %s.", MOD_NAME, s);
-  }
-
-  static void log(string s)
-  {
-    Console.printf("[LOG] %s: %s.", MOD_NAME, s);
-  }
-
-  static void debug(string s)
-  {
-    if (DEBUG_ENABLED)
-    {
-      Console.printf("[DEBUG] %s: %s.", MOD_NAME, s);
-    }
-  }
-
-  const DEBUG_ENABLED = 0; // == false
-
-  const MOD_NAME = "Gearbox";
+  private Cvar mCvar;
 }
 #+end_src
 
