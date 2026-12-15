@@ -875,7 +875,6 @@ Alias gb_report "event gb_report"
 
 Alias gb_copy_player_color "gb_color $color"
 
-// TODO: do this programmatically.
 Alias gb_reset "<<gb_reset()>>"
 #+end_src
 
@@ -953,9 +952,9 @@ version 4.14.3
 #include "zscript/gb_VmAbortReporter.zs"
 #+end_src
 
+~VmAbortReporter~
 #+begin_src c :tangle ../build/Gearbox/cvarinfo.txt
 
-// VmAbortReporter
 user bool gb_vm_abort_report_enabled = true;
 #+end_src
 
@@ -977,10 +976,11 @@ Gameinfo
 
 *** Activity
 
+This class stores top-level Gearbox state.
+It can be either Weapons, Inventory, Actions, or None.
+
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_activity.zs
 
-// This class stores top-level Gearbox state.
-// It can be either Weapons, Inventory, or None.
 class gb_Activity
 {
   static gb_Activity from()
@@ -1331,9 +1331,9 @@ class gb_CustomWeaponOrderStorage
 }
 #+end_src
 
+Custom weapon order storage
 #+begin_src c :tangle ../build/Gearbox/cvarinfo.txt
 
-// Custom weapon order storage
 nosave string gb_custom_weapon_order = "";
 #+end_src
 
@@ -1676,10 +1676,11 @@ class gb_InventoryMenu
 
 *** Inventory user
 
+The player can't use items when totally frozen.
+We've to wait until player isn't frozen.
+
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_inventory_user.zs
 
-// We could use inventory items directly, but player cannot use items when
-// totally frozen. Therefore, we have to wait until player isn't frozen.
 class gb_InventoryUser play
 {
   static gb_InventoryUser from()
@@ -2507,12 +2508,13 @@ struct gb_WeaponData
 
 *** Weapon data loader
 
+Code is adapted from GZDoom:
+~src/gzdoom/wadsrc/static/zscript/actors/player/player_cheat.zs::CheatGive~.
+
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_weapon_data_loader.zs
 
 class gb_WeaponDataLoader play
 {
-  // Code is adapted from GZDoom:
-  // src/gzdoom/wadsrc/static/zscript/actors/player/player_cheat.zs::CheatGive.
   static void load(out gb_WeaponData data, bool isOriginalOrder)
   {
     gb_WeaponInfo info;
@@ -4258,9 +4260,10 @@ class gb_Level
 
 *** Weapon watcher
 
+This class provides information on what weapon the players hold.
+
 #+begin_src c :tangle ../build/Gearbox/zscript/engine/gb_weapon_watcher.zs
 
-// This class provides information on what weapon the players hold.
 class gb_WeaponWatcher
 {
   static class<Weapon> current()
