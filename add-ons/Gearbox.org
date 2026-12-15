@@ -241,6 +241,7 @@ SPDX-License-Identifier: GPL-3.0-only
 - added action menu
 - use only the first line of multiline tags
 - added weapon key intercept override
+- added option to keep inventory menu open after using items
 
 v0.8.1
 - expand "reverse cycling order" behavior
