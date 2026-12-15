@@ -120,9 +120,6 @@ SPDX-License-Identifier: GPL-3.0-only
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_custom_weapon_order_storage.zs
 // <<license>>
 #+end_src
-#+begin_src c :tangle ../build/Gearbox/zscript/gb_event_processor.zs
-// <<license>>
-#+end_src
 #+begin_src c :tangle ../build/Gearbox/zscript/gb_font_selector.zs
 // <<license>>
 #+end_src
@@ -1336,35 +1333,6 @@ class gb_CustomWeaponOrderStorage
 
 // Custom weapon order storage
 nosave string gb_custom_weapon_order = "";
-#+end_src
-
-*** Event processor
-
-#+begin_src c :tangle ../build/Gearbox/zscript/gb_event_processor.zs
-
-class gb_EventProcessor
-{
-  static int process(ConsoleEvent event, bool isSelectOnKeyUp)
-  {
-    if (event.name == "gb_toggle_weapon_menu")
-      return gb_Input.ToggleWeaponMenu;
-    if (event.name == "gb_toggle_weapon_menu_up" && isSelectOnKeyUp)
-      return gb_Input.ConfirmSelection;
-
-    if (event.name == "gb_toggle_inventory_menu")
-      return gb_Input.ToggleInventoryMenu;
-
-    if (event.name == "gb_toggle_action_menu")
-      return gb_Input.ToggleActionMenu;
-
-    if (event.name == "gb_rotate_weapon_priority")
-      return gb_Input.RotateWeaponPriority;
-    if (event.name == "gb_rotate_weapon_slot")
-      return gb_Input.RotateWeaponSlot;
-
-    return gb_Input.Nothing;
-  }
-}
 #+end_src
 
 *** Font selector
@@ -4403,7 +4371,7 @@ override void consoleProcess(ConsoleEvent event)
     return;
   }
 
-  switch (gb_EventProcessor.process(event, mOptions.isSelectOnKeyUp()))
+  switch (getInputFromEvent(event, mOptions.isSelectOnKeyUp()))
   {
   case gb_Input.ToggleWeaponMenu:
     if (mActivity.isWeapons()) close();
@@ -4435,6 +4403,27 @@ override void consoleProcess(ConsoleEvent event)
   }
 
   if (!mActivity.isNone()) mWheelController.reset();
+}
+
+private ui static int getInputFromEvent(ConsoleEvent event, bool isSelectOnKeyUp)
+{
+  if (event.name == "gb_toggle_weapon_menu")
+    return gb_Input.ToggleWeaponMenu;
+  if (event.name == "gb_toggle_weapon_menu_up" && isSelectOnKeyUp)
+    return gb_Input.ConfirmSelection;
+
+  if (event.name == "gb_toggle_inventory_menu")
+    return gb_Input.ToggleInventoryMenu;
+
+  if (event.name == "gb_toggle_action_menu")
+    return gb_Input.ToggleActionMenu;
+
+  if (event.name == "gb_rotate_weapon_priority")
+    return gb_Input.RotateWeaponPriority;
+  if (event.name == "gb_rotate_weapon_slot")
+    return gb_Input.RotateWeaponSlot;
+
+  return gb_Input.Nothing;
 }
 #+end_src
 
