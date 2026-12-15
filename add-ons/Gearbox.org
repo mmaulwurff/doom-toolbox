@@ -608,6 +608,7 @@ OptionMenu gb_BehaviorOptions
   Option "$GB_OPEN_ON_PREV_NEXT",
     gb_open_inventory_on_scroll,
     gb_OpenInventoryViewTypeValues
+  Option "$GB_CLOSE_INVENTORY_ON_USE", gb_close_inventory_on_use, OnOff
 }
 
 OptionValue gb_FreezeValues
@@ -907,6 +908,7 @@ ResetCvar gb_text_selected_color;
 ResetCvar gb_open_on_scroll;
 ResetCvar gb_open_on_slot;
 ResetCvar gb_open_inventory_on_scroll;
+ResetCvar gb_close_inventory_on_use;
 ResetCvar gb_reverse_slot_cycle_order;
 ResetCvar gb_select_first_slot_weapon;
 ResetCvar gb_mouse_in_wheel;
@@ -1823,10 +1825,10 @@ class gb_NeteventProcessor play
 
 *** Options
 
-#+begin_src c :tangle ../build/Gearbox/cvarinfo.txt
+When adding new options, don't forget to add them to ~keyconf.txt~:
+~Alias gb_reset~.
 
-// When adding new options, don't forget to add them to:
-// - keyconf.txt:Alias gb_reset.
+#+begin_src c :tangle ../build/Gearbox/cvarinfo.txt
 
 user int   gb_scale     = 1;
 user color gb_color     = "22 22 CC";
@@ -1860,6 +1862,7 @@ user string gb_font = "NewSmallFont";
 user int gb_open_on_scroll = <<OPEN_VIEW_TYPE_OFF>>;
 user int gb_open_on_slot   = <<OPEN_VIEW_TYPE_DEFAULT>>;
 user int gb_open_inventory_on_scroll = <<OPEN_VIEW_TYPE_OFF>>;
+user bool gb_close_inventory_on_use = true;
 
 user bool gb_reverse_slot_cycle_order  = true;
 user bool gb_select_first_slot_weapon  = false;
@@ -1910,6 +1913,7 @@ class gb_Options
     result.mOpenOnScroll           = gb_Cvar.from("gb_open_on_scroll");
     result.mOpenOnSlot             = gb_Cvar.from("gb_open_on_slot");
     result.mOpenInventoryOnScroll  = gb_Cvar.from("gb_open_inventory_on_scroll");
+    result.mCloseInventoryOnUse    = gb_Cvar.from("gb_close_inventory_on_use");
 
     result.mReverseSlotCycleOrder  = gb_Cvar.from("gb_reverse_slot_cycle_order");
     result.mSelectFirstSlotWeapon  = gb_Cvar.from("gb_select_first_slot_weapon");
@@ -1963,6 +1967,7 @@ class gb_Options
   int  getOpenOnScroll()          const { return mOpenOnScroll         .getInt();  }
   int  getOpenOnSlot()            const { return mOpenOnSlot           .getInt();  }
   int  getInventoryOpenOnScroll() const { return mOpenInventoryOnScroll.getInt();  }
+  bool getCloseInventoryOnUse()   const { return mCloseInventoryOnUse  .getBool(); }
 
   bool isSlotCycleOrderReversed() const { return mReverseSlotCycleOrder.getBool(); }
   bool isSelectFirstSlotWeapon()  const { return mSelectFirstSlotWeapon.getBool(); }
@@ -2026,6 +2031,7 @@ class gb_Options
   private gb_Cvar mOpenOnScroll;
   private gb_Cvar mOpenOnSlot;
   private gb_Cvar mOpenInventoryOnScroll;
+  private gb_Cvar mCloseInventoryOnUse;
 
   private gb_Cvar mReverseSlotCycleOrder;
   private gb_Cvar mSelectFirstSlotWeapon;
@@ -4515,7 +4521,7 @@ private ui bool processInputInInventory(int input, int slot)
 
   case gb_Input.ConfirmSelection:
     confirmSelection();
-    close();
+    if (mOptions.getCloseInventoryOnUse()) close();
     return true;
 
   case gb_Input.Drop:
