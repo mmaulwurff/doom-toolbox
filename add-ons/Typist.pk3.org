@@ -5,7 +5,7 @@
 #+name: meta
 #+begin_src js
 {
-  "old_version": "0.8.3",
+  "version": "0.8.3",
   "depends": {
     "Fonts":           "tt_",
     "LazyPoints":      "tt_",
@@ -93,11 +93,10 @@ compatible with some UZDoom mods and games.
 
 * Changelog
 
+v0.8.3:
 - moved to the new translation system
 - add Gearbox action menu support
 - fix non-random randomness
-
-v0.8.3
 
 * License
 
