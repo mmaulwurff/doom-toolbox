@@ -65,6 +65,7 @@ SPDX-License-Identifier: GPL-3.0-only
 * Changelog
 
 - move to the new translation system
+- use client-side random function
 
 v2.1.0
 - show player's own sound
@@ -305,10 +306,10 @@ class st_EventHandler : StaticEventHandler
       for (int type = Noise; type < SoundTypesCount; ++type)
       {
         for (int i = 0; i < DOTS_COUNT; ++i)
-          dotsVariance[type][i] = frandom[SoundToScreen](-MIN_DOT_LEVEL, MIN_DOT_LEVEL);
+          dotsVariance[type][i] = cfrandom[SoundToScreen](-MIN_DOT_LEVEL, MIN_DOT_LEVEL);
       }
 
-      dotsVariance[Own][0] = frandom[SoundToScreen](-MIN_DOT_LEVEL, MIN_DOT_LEVEL);
+      dotsVariance[Own][0] = cfrandom[SoundToScreen](-MIN_DOT_LEVEL, MIN_DOT_LEVEL);
     }
 
     // Gaussian blur, sigma 1.

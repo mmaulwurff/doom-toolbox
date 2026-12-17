@@ -95,6 +95,7 @@ compatible with some UZDoom mods and games.
 
 - moved to the new translation system
 - add Gearbox action menu support
+- fix non-random randomness
 
 v0.8.3
 
@@ -3204,7 +3205,7 @@ class tt_MathsLesson : tt_Lesson
 
   override tt_Question getQuestion()
   {
-    int operation = random[typist](Addition, Division);
+    int operation = crandom[typist](Addition, Division);
 
     switch (operation)
     {
@@ -3220,8 +3221,8 @@ class tt_MathsLesson : tt_Lesson
 
   private tt_Question makeAdditionQuestion()
   {
-    int leftAddend  = random[typist](11, 49);
-    int rightAddend = random[typist](11, 50);
+    int leftAddend  = crandom[typist](11, 49);
+    int rightAddend = crandom[typist](11, 50);
     int sum         = leftAddend + rightAddend;
 
     string description = string.format("%d + %d", leftAddend,  rightAddend);
@@ -3233,8 +3234,8 @@ class tt_MathsLesson : tt_Lesson
 
   private tt_Question makeSubtractionQuestion()
   {
-    int minuend    = random[typist](50, 99);
-    int subtrahend = random[typist](11, 50);
+    int minuend    = crandom[typist](50, 99);
+    int subtrahend = crandom[typist](11, 50);
     int difference = minuend - subtrahend;
 
     string description = string.format("%d - %d", minuend, subtrahend);
@@ -3246,8 +3247,8 @@ class tt_MathsLesson : tt_Lesson
 
   private tt_Question makeMultiplicationQuestion()
   {
-    int multiplicand = random[typist](2, 9);
-    int multiplier   = random[typist](2, 9);
+    int multiplicand = crandom[typist](2, 9);
+    int multiplier   = crandom[typist](2, 9);
     int product      = multiplicand * multiplier;
 
     string description = string.format("%d * %d", multiplicand, multiplier);
@@ -3259,8 +3260,8 @@ class tt_MathsLesson : tt_Lesson
 
   private tt_Question makeDivisionQuestion()
   {
-    int quotient = random[typist](2, 9);
-    int divisor  = random[typist](2, 9);
+    int quotient = crandom[typist](2, 9);
+    int divisor  = crandom[typist](2, 9);
     int dividend = quotient * divisor;
 
     string description = string.format("%d / %d", dividend, divisor);
@@ -3333,7 +3334,7 @@ class tt_MixedLesson : tt_Lesson
       return tt_FallbackQuestion.of();
     }
 
-    uint randomLessonIndex = random[typist](0, nEnabledLessons - 1);
+    uint randomLessonIndex = crandom[typist](0, nEnabledLessons - 1);
 
     return _enabledLessons[randomLessonIndex].getQuestion();
   }
@@ -3405,7 +3406,7 @@ class tt_RandomCharactersLesson : tt_Lesson
 
     for (int i = 0; i < number; ++i)
     {
-      int randomIndex = random[typist](0, lastCharacter);
+      int randomIndex = crandom[typist](0, lastCharacter);
       int character   = tt_su_su.getCodePointAt(characters, randomIndex);
 
       result.appendFormat("%c", character);
@@ -3445,7 +3446,7 @@ class tt_RandomNumberSource : tt_Lesson
 
     for (int i = 0; i < stringLength; ++i)
     {
-      int number = random[typist](tt_su_Ascii.DIGIT_ZERO, tt_su_Ascii.DIGIT_NINE);
+      int number = crandom[typist](tt_su_Ascii.DIGIT_ZERO, tt_su_Ascii.DIGIT_NINE);
       str.AppendFormat("%c", number);
     }
 
@@ -3493,7 +3494,7 @@ class tt_StringSet : tt_Lesson
       return tt_FallbackQuestion.of();
     }
 
-    int    wordIndex = random[typist](0, nWords - 1);
+    int    wordIndex = crandom[typist](0, nWords - 1);
     string word      = _words[wordIndex];
     let    question  = tt_Match.of(word, word);
 

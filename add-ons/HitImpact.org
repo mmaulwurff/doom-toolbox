@@ -28,6 +28,8 @@ Known issues:
 
 * Changelog
 
+- fix: use client-side random functions
+
 v1.0.1:
 - fix: projectiles that explode when hitting sky no longer create debris
 - fix: NoTrigger puffs no longer create debris
@@ -302,17 +304,17 @@ class hi_EventHandler : StaticEventHandler
       mCanvasIndex = (mCanvasIndex + 1) % CANVAS_COUNT;
       mCanvases[mCanvasIndex].drawTexture(data.texture,
                                           false,
-                                          random[hi](minDrawTextureX, 0),
-                                          random[hi](minDrawTextureY, 0));
+                                          crandom[hi](minDrawTextureX, 0),
+                                          crandom[hi](minDrawTextureY, 0));
 
       mParticleParameters.texture = mCanvasTextures[mCanvasIndex];
-      mParticleParameters.size = frandom[hi](1, 4 * intensity);
+      mParticleParameters.size = cfrandom[hi](1, 4 * intensity);
       mParticleParameters.vel  = reflected * 2 * intensity
-        + (frandom[hi](-intensity, intensity),
-           frandom[hi](-intensity, intensity),
-           frandom[hi](-intensity, intensity));
-      mParticleParameters.startRoll = frandom[hi](0, 360);
-      mParticleParameters.rollVel   = frandom[hi](30, 60);
+        + (cfrandom[hi](-intensity, intensity),
+           cfrandom[hi](-intensity, intensity),
+           cfrandom[hi](-intensity, intensity));
+      mParticleParameters.startRoll = cfrandom[hi](0, 360);
+      mParticleParameters.rollVel   = cfrandom[hi](30, 60);
 
       level.spawnParticle(mParticleParameters);
     }
