@@ -45,7 +45,7 @@ repos:
 
  # https://docs.astral.sh/ruff/
  - repo: https://github.com/astral-sh/ruff-pre-commit
-   rev: v0.17.7
+   rev: v0.17.8
    hooks:
     - id: ruff-check
       name: ruff-check
@@ -131,7 +131,7 @@ repos:
         --strict]
 
  - repo: https://github.com/editorconfig-checker/editorconfig-checker
-   rev: v4.0.2
+   rev: v4.1.0
    hooks:
     - id: editorconfig-checker
       name: editorconfig-checker
@@ -170,7 +170,7 @@ repos:
 
  # https://vale.sh/
  - repo: https://github.com/vale-cli/vale
-   rev: v3.31.0
+   rev: v3.32.0
    hooks:
     - id: vale
       name: vale sync
