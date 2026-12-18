@@ -743,6 +743,7 @@ OptionMenu gb_WheelOptions
   StaticText ""
   Slider     "$GB_WHEEL_X",     gb_wheel_position, -1.5, 1.5, 0.1, 1
   Slider     "$GB_WHEEL_SCALE", gb_wheel_scale,     0.1, 2.0, 0.1, 1
+  Slider     "$GB_WHEEL_TEXT_SCALE", gb_wheel_text_scale, 0.5, 4, 0.1, 1
   Option     "$GB_WHEEL_TINT",  gb_wheel_tint,      OnOff
 
   StaticText ""
@@ -893,6 +894,7 @@ ResetCvar gb_enable_blur;
 ResetCvar gb_wheel_position;
 ResetCvar gb_wheel_scale;
 ResetCvar gb_wheel_tint;
+ResetCvar gb_wheel_text_scale;
 ResetCvar gb_multiwheel_limit;
 ResetCvar gb_blocks_position_x;
 ResetCvar gb_blocks_position_y;
@@ -1844,6 +1846,7 @@ user bool  gb_enable_blur      = false;
 user float gb_wheel_position   = 1.0;
 user float gb_wheel_scale      = 1.0;
 user bool  gb_wheel_tint       = true;
+user float gb_wheel_text_scale = 1;
 user int   gb_multiwheel_limit = 12;
 
 user float gb_blocks_position_x = 0.0;
@@ -1940,6 +1943,7 @@ class gb_Options
 
     result.mWheelPosition          = gb_Cvar.from("gb_wheel_position");
     result.mWheelScale             = gb_Cvar.from("gb_wheel_scale");
+    result.mWheelTextScale         = gb_Cvar.from("gb_wheel_text_scale");
 
     result.mUseSoundpack           = gb_Cvar.from("gb_soundpack");
 
@@ -2009,6 +2013,7 @@ class gb_Options
 
   double getWheelPosition() const { return mWheelPosition.getDouble(); }
   double getWheelScale()    const { return mWheelScale.getDouble(); }
+  double getWheelTextScale() const { return mWheelTextScale.getDouble(); }
 
   private gb_Cvar mScale;
   private gb_Cvar mColor;
@@ -2061,6 +2066,7 @@ class gb_Options
 
   private gb_Cvar mWheelPosition;
   private gb_Cvar mWheelScale;
+  private gb_Cvar mWheelTextScale;
 
   private gb_Cvar mUseSoundpack;
 }
@@ -5744,9 +5750,10 @@ class gb_MultiWheelMode
 
 *** Screen
 
+This class provides helper functions for screen position and sizes.
+
 #+begin_src c :tangle ../build/Gearbox/zscript/wheel/gb_screen.zs
 
-// This class provides helper functions for screen position and sizes.
 class gb_Screen
 {
   static gb_Screen from(gb_Options options)
@@ -5814,15 +5821,15 @@ class gb_Text
 
   const HIGHLIGHT_FACTOR = 1.2;
 
-  static void draw(string aString,
+  static void draw(string  aString,
                    vector2 pos,
-                   Font aFont,
-                   double alpha,
-                   bool isBig = false,
-                   int color = Font.CR_WHITE,
-                   bool isHighlighted = false)
+                   Font    aFont,
+                   double  alpha,
+                   double  textScaleMultiplier = 1,
+                   int     color = Font.CR_WHITE,
+                   bool    isHighlighted = false)
   {
-    int textScale = isBig ? getBigTextScale() : getTextScale();
+    double textScale = getTextScale() * textScaleMultiplier;
 
     if (isHighlighted)
     {
@@ -5856,19 +5863,19 @@ class gb_Text
                    );
   }
 
-  void drawBox( string  topText
-              , string  middleText
-              , string  bottomText
-              , vector2 pos
-              , bool    isPosTop // true: pos is the top of text box, false: bottom.
-              , color   baseColor
-              , double  alpha
-              )
+  void drawBox(string  topText,
+               string  middleText,
+               string  bottomText,
+               vector2 pos,
+               bool    isPosTop, // true: pos is the top of text box, false: bottom.
+               color   baseColor,
+               double  alpha,
+               double  textScaleMultiplier)
   {
     double scaleFactor = mScreen.getScaleFactor();
     Font   aFont       = mFontSelector.getFont();
-    int    textScale   = getTextScale();
-    int    lineHeight  = aFont.getHeight() * textScale;
+    double textScale   = getTextScale() * textScaleMultiplier;
+    double lineHeight  = aFont.getHeight() * textScale;
     int    margin      = int(10 * scaleFactor);
     int    height      = int((margin * 2 + lineHeight * 3) / scaleFactor);
 
@@ -5891,19 +5898,17 @@ class gb_Text
                       , DTA_AlphaChannel , true
                       , DTA_CenterOffset , true
                       , DTA_Alpha        , alpha
-                      , DTA_DestWidth    , int(size.x)
-                      , DTA_DestHeight   , int(size.y)
+                      , DTA_DestWidthF   , size.x
+                      , DTA_DestHeightF  , size.y
                       );
 
     vector2 line = (0, lineHeight);
-    if (topText   .length() > 0) draw(topText   , center - line, aFont, alpha);
-    if (middleText.length() > 0) draw(middleText, center       , aFont, alpha);
-    if (bottomText.length() > 0) draw(bottomText, center + line, aFont, alpha);
-  }
-
-  private static int getBigTextScale()
-  {
-    return getTextScale() * 2;
+    if (topText.length())
+      draw(topText, center - line, aFont, alpha, textScaleMultiplier);
+    if (middleText.length())
+      draw(middleText, center, aFont, alpha, textScaleMultiplier);
+    if (bottomText.length())
+      draw(bottomText, center + line, aFont, alpha, textScaleMultiplier);
   }
 
   private static int getTextScale()
@@ -6074,7 +6079,7 @@ private void displaySlot(int place, int slot, int nPlaces, int radius)
   vector2 pos   = (sin(angle), -cos(angle)) * radius + mCenter;
   Font    aFont = mFontSelector.getFont();
 
-  gb_Text.draw(string.format("%d", slot), pos, aFont, mAlpha, true);
+  gb_Text.draw(string.format("%d", slot), pos, aFont, mAlpha, 2);
 }
 #+end_src
 
@@ -6317,7 +6322,7 @@ private void drawIconSubstitute(string text,
 {
   Font aFont = mFontSelector.getFont();
 
-  gb_Text.draw(text, xy, aFont, mAlpha, true, color, isHighlighted);
+  gb_Text.draw(text, xy, aFont, mAlpha, 2, color, isHighlighted);
 }
 #+end_src
 
@@ -6530,10 +6535,17 @@ private void drawWeaponDescription(gb_ViewModel viewModel,
 
   double  angle   = itemAngle(nPlaces, innerIndex);
   bool    isOnTop = isSlotExpanded && (90.0 < angle && angle < 270.0);
-  vector2 pos     = mCenter;
-  pos.y += mScreen.getWheelRadius() * (isOnTop ? -1 : 1);
+  vector2 pos     = mCenter + (0, mScreen.getWheelRadius() * (isOnTop ? -1 : 1));
+  double  textScale   = mOptions.getWheelTextScale();
 
-  mText.drawBox(ammo1, description, ammo2, pos, !isOnTop, mBaseColor, mAlpha);
+  mText.drawBox(ammo1,
+                description,
+                ammo2,
+                pos,
+                !isOnTop,
+                mBaseColor,
+                mAlpha,
+                textScale);
 }
 #+end_src
 
