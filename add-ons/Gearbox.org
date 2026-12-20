@@ -58,6 +58,7 @@ for your weapons! Tag property is also nice to have.
   Gearbox blocks them.
 - Freezing enemies when menu is opened doesn't play well with ~freeze~ console
   command: everything may stay frozen.
+- ~freelook~ support doesn't handle the multiwheel well.
 
 ** Creating a soundpack
 
@@ -5364,7 +5365,7 @@ class gb_WheelController
 
   void reset()
   {
-    mX = 0;
+    mX = freelook ? screen.getHeight() / 4 : 0;
     mY = 0;
 
     PlayerInfo player = players[consolePlayer];
@@ -5378,18 +5379,30 @@ class gb_WheelController
     model.radius = getRadius();
   }
 
+  // Code derived from PyWeaponWheel's mouse input handling.
   play void process() const
   {
     if (!mOptions.isMouseInWheel()) return;
 
-    vector2 mouseSensitivity = mOptions.getMouseSensitivity();
-    double yawMod   = 0.08 * mouseSensitivity.x;
-    double pitchMod = 0.08 * mouseSensitivity.y;
-
+    vector2 mouseSensitivity = 0.08 * mOptions.getMouseSensitivity();
     PlayerInfo player = players[consolePlayer];
-    // Code derived from PyWeaponWheel's mouse input handling.
-    mX -= int(round(player.original_cmd.yaw   * yawMod  ));
-    mY -= int(round(player.original_cmd.pitch * pitchMod));
+
+    if (freelook)
+    {
+      mX -= int(round(player.original_cmd.yaw   * mouseSensitivity.x));
+      mY -= int(round(player.original_cmd.pitch * mouseSensitivity.y));
+    }
+    else
+    {
+      int radius = Screen.getHeight() / 4;
+      if (mX == 0 && mY == 0)
+        mX = radius;
+
+      double angle = getAngle() + player.original_cmd.yaw * mouseSensitivity.x;
+
+      mX = int(round(radius * sin(angle)));
+      mY = int(round(radius * -cos(angle)));
+    }
 
     if (multiplayer)
     {
