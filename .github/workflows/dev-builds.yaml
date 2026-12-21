@@ -40,7 +40,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/prek
-          key: ${{ runner.os }}-prek-v${{ hashFiles('.pre-commit-config.yaml') }}
+          key: ${{ runner.os }}-prek-v${{ hashFiles('pyproject.toml') }}
 
       - name: Install Python
         uses: actions/setup-python@v7
@@ -272,7 +272,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: c:\Users\runneradmin\AppData\Local\prek
-          key: ${{ runner.os }}-prek-v${{ hashFiles('.pre-commit-config.yaml') }}
+          key: ${{ runner.os }}-prek-v${{ hashFiles('pyproject.toml') }}
 
       - name: Install Python
         uses: actions/setup-python@v7
