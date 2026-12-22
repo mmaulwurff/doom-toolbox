@@ -703,8 +703,8 @@ OptionMenu gb_UiOptions
 OptionValue gb_Tags
 {
   <<TAGS_NONE>>, "$OPTVAL_OFF"
-  <<TAGS_TAGS>>, "$GB_TAGS"
-  <<TAGS_CLASSES>>, "$GB_CLASSES"
+  <<TAGS_TAG>>, "$GB_TAGS"
+  <<TAGS_CLASS>>, "$GB_CLASSES"
 }
 
 OptionValue gb_SoundpackValues
@@ -726,10 +726,10 @@ OptionString gb_FontValues
 #+begin_src c :noweb-ref TAGS_NONE
 0
 #+end_src
-#+begin_src c :noweb-ref TAGS_TAGS
+#+begin_src c :noweb-ref TAGS_TAG
 1
 #+end_src
-#+begin_src c :noweb-ref TAGS_CLASSES
+#+begin_src c :noweb-ref TAGS_CLASS
 2
 #+end_src
 
@@ -1835,7 +1835,7 @@ When adding new options, don't forget to add them to ~keyconf.txt~:
 user int   gb_scale     = 1;
 user color gb_color     = "22 22 CC";
 user color gb_dim_color = "99 99 99";
-user int   gb_show_tags = <<TAGS_TAGS>>;
+user int   gb_show_tags = <<TAGS_TAG>>;
 user bool  gb_print_selection = false;
 
 user int gb_view_type           = <<VIEW_TYPE_WHEEL>>;
@@ -3625,7 +3625,7 @@ class gb_TextView
     double lineHeight    = aFont.getHeight();
     int    usualColor    = mOptions.getTextUsualColor();
     int    selectedColor = mOptions.getTextSelectedColor();
-    bool   isTagOrClass  = mOptions.getShowingTags() != <<TAGS_CLASSES>>;
+    bool   isTagOrClass  = mOptions.getShowingTags() != <<TAGS_CLASS>>;
 
     double maxX = 0;
     double maxY = 0;
@@ -4937,14 +4937,14 @@ void setBaseColor(int color)
 
 #+begin_src c :noweb-ref gb_BlockyView.body
 
-void display(gb_ViewModel viewModel) const
+void display(gb_ViewModel model) const
 {
-  int selectedIndex = viewModel.selectedIndex;
-  if (selectedIndex >= viewModel.slots.size() || selectedIndex == -1) return;
+  int selectedIndex = model.selectedIndex;
+  if (selectedIndex >= model.slots.size() || selectedIndex == -1) return;
 
   vector2 position = mOptions.getBlocksPosition();
-  int maxWidth = getMaxWidth(getSlotsNumber(viewModel));
-  int maxHeight = getMaxHeight(viewModel);
+  int maxWidth = getMaxWidth(getSlotsNumber(model));
+  int maxHeight = getMaxHeight(model);
   int startX = int(min(BORDER + (mScreenWidth  - BORDER) * position.x,
                        mScreenWidth - maxWidth));
   int startY = int(min(BORDER + (mScreenHeight - BORDER) * position.y,
@@ -4954,16 +4954,16 @@ void display(gb_ViewModel viewModel) const
   int slotX = startX;
   int inSlotIndex = 0;
 
-  int selectedSlot = viewModel.slots[selectedIndex];
+  int selectedSlot = model.slots[selectedIndex];
 
   Font aFont      = mFontSelector.getFont();
   int  fontHeight = aFont.getHeight();
   int  textY      = startY + SLOT_SIZE / 2 - fontHeight / 2;
 
-  int nWeapons = viewModel.tags.size();
+  int nWeapons = model.tags.size();
   for (int i = 0; i < nWeapons; ++i)
   {
-    int slot = viewModel.slots[i];
+    int slot = model.slots[i];
 
     // slot number box
     if (slot != lastDrawnSlot)
@@ -4991,10 +4991,10 @@ void display(gb_ViewModel viewModel) const
       // weapon
       {
         // code is adapted from GZDoom AltHud.DrawImageToBox.
-        TextureID weaponTexture = viewModel.icons[i];
+        TextureID weaponTexture = model.icons[i];
         let weaponSize = TexMan.getScaledSize(weaponTexture);
-        weaponSize.x *= viewModel.iconScaleXs[i];
-        weaponSize.y *= viewModel.iconScaleYs[i];
+        weaponSize.x *= model.iconScaleXs[i];
+        weaponSize.y *= model.iconScaleYs[i];
         if (mOptions.isPreservingAspectRatio()) weaponSize.y *= 1.2;
 
         int allowedWidth  = SELECTED_SLOT_WIDTH    - MARGIN * 2;
@@ -5033,47 +5033,36 @@ void display(gb_ViewModel viewModel) const
       // quantity indicators
       TextureID ammoTexture = mTextureCache.ammoLine;
       int ammoY = weaponY;
-      if (gb_ViewModel.isAmmoValid(viewModel.quantity1[i],
-                                   viewModel.maxQuantity1[i]))
+      int ammoQuantity1 = model.quantity1[i];
+      int ammoQuantity2 = model.quantity2[i];
+      int ammoMax1      = model.maxQuantity1[i];
+      int ammoMax2      = model.maxQuantity2[i];
+
+      if (gb_ViewModel.isAmmoValid(ammoQuantity1, ammoMax1))
       {
-        drawAlphaTexture( ammoTexture
-                        , slotX + MARGIN * 2
-                        , ammoY
-                        , mAmmoBackColor
-                        );
-        int ammoRatioWidth =
-          ammoRatioWidthFor(viewModel.quantity1[i], viewModel.maxQuantity1[i]);
-        drawAlphaWidthTexture( ammoTexture
-                             , slotX + MARGIN * 2
-                             , ammoY
-                             , FILLED_AMMO_COLOR
-                             , ammoRatioWidth
-                             );
+        drawAlphaTexture(ammoTexture, slotX + MARGIN * 2, ammoY, mAmmoBackColor);
+        drawAlphaWidthTexture(ammoTexture,
+                              slotX + MARGIN * 2,
+                              ammoY,
+                              FILLED_AMMO_COLOR,
+                              ammoRatioWidthFor(ammoQuantity1, ammoMax1));
         ammoY += MARGIN + AMMO_HEIGHT;
       }
-      if (gb_ViewModel.isAmmoValid(viewModel.quantity2[i],
-                                   viewModel.maxQuantity2[i]))
+      if (gb_ViewModel.isAmmoValid(ammoQuantity2, ammoMax2))
       {
-        drawAlphaTexture( ammoTexture
-                        , slotX + MARGIN * 2
-                        , ammoY
-                        , mAmmoBackColor
-                        );
-        int ammoRatioWidth =
-          ammoRatioWidthFor(viewModel.quantity2[i], viewModel.maxQuantity2[i]);
-        drawAlphaWidthTexture( ammoTexture
-                             , slotX + MARGIN * 2
-                             , ammoY
-                             , FILLED_AMMO_COLOR
-                             , ammoRatioWidth
-                             );
+        drawAlphaTexture(ammoTexture, slotX + MARGIN * 2, ammoY, mAmmoBackColor);
+        drawAlphaWidthTexture(ammoTexture,
+                              slotX + MARGIN * 2,
+                              ammoY,
+                              FILLED_AMMO_COLOR,
+                              ammoRatioWidthFor(ammoQuantity2, ammoMax2));
       }
 
-      int showingTags = mOptions.getShowingTags();
-      if (showingTags == <<TAGS_TAGS>>)
-        drawTag(viewModel.tags[i], aFont, slotX, weaponY);
-      if (showingTags == <<TAGS_CLASSES>>)
-        drawTag(viewModel.classes[i], aFont, slotX, weaponY);
+      switch (mOptions.getShowingTags())
+      {
+      case <<TAGS_TAG>>:   drawTag(model.tags[i], aFont, slotX, weaponY); break;
+      case <<TAGS_CLASS>>: drawTag(model.classes[i], aFont, slotX, weaponY); break;
+      }
     }
     else // not selected slot (small boxes)
     {
@@ -5081,7 +5070,7 @@ void display(gb_ViewModel viewModel) const
       drawAlphaTexture(mTextureCache.blockBox, slotX, boxY, mBaseColor);
     }
 
-    if (i + 1 < nWeapons && viewModel.slots[i + 1] != slot)
+    if (i + 1 < nWeapons && model.slots[i + 1] != slot)
     {
       slotX += ((slot == selectedSlot) ? SELECTED_SLOT_WIDTH : SLOT_SIZE) + MARGIN;
       inSlotIndex = 0;
