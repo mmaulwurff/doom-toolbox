@@ -79,3 +79,6 @@
 "GB_VIEW_TYPE_VERY_OFF","More off (for custom slot systems)"
 "GB_CLOSE_INVENTORY_ON_USE","Close inventory when using items"
 "GB_WHEEL_TEXT_SCALE","Text scale"
+"GB_BLOCKS_AMMO_VIEW","Ammo display"
+"GB_BLOCKS_AMMO_VIEW_BARS","Bars"
+"GB_BLOCKS_AMMO_VIEW_TEXT","Text"

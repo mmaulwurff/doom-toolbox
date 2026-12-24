@@ -773,7 +773,29 @@ OptionMenu gb_BlocksOptions
   StaticText "$GB_POSITION", 1
   Slider     "$GB_X", gb_blocks_position_x, 0.0, 1.0, 0.01, 2
   Slider     "$GB_Y", gb_blocks_position_y, 0.0, 1.0, 0.01, 2
+
+  StaticText ""
+  Option     "$GB_BLOCKS_AMMO_VIEW", gb_blocks_ammo_view, gb_BlocksAmmoViews
 }
+
+OptionValue gb_BlocksAmmoViews
+{
+  <<GB_BLOCKS_AMMO_VIEW_NONE>>, "$OPTVAL_OFF"
+  <<GB_BLOCKS_AMMO_VIEW_BARS>>, "$GB_BLOCKS_AMMO_VIEW_BARS"
+  <<GB_BLOCKS_AMMO_VIEW_TEXT>>, "$GB_BLOCKS_AMMO_VIEW_TEXT"
+}
+#+end_src
+
+*** Constants :noexport:
+
+#+begin_src c :noweb-ref GB_BLOCKS_AMMO_VIEW_NONE
+0
+#+end_src
+#+begin_src c :noweb-ref GB_BLOCKS_AMMO_VIEW_BARS
+1
+#+end_src
+#+begin_src c :noweb-ref GB_BLOCKS_AMMO_VIEW_TEXT
+2
 #+end_src
 
 ** Plain text
@@ -899,6 +921,7 @@ ResetCvar gb_wheel_text_scale;
 ResetCvar gb_multiwheel_limit;
 ResetCvar gb_blocks_position_x;
 ResetCvar gb_blocks_position_y;
+ResetCvar gb_blocks_ammo_view;
 ResetCvar gb_text_scale;
 ResetCvar gb_text_position_x;
 ResetCvar gb_text_position_y;
@@ -1852,6 +1875,7 @@ user int   gb_multiwheel_limit = 12;
 
 user float gb_blocks_position_x = 0.0;
 user float gb_blocks_position_y = 0.0;
+user int   gb_blocks_ammo_view  = <<GB_BLOCKS_AMMO_VIEW_BARS>>;
 
 user int   gb_text_scale      = 1;
 user float gb_text_position_x = 0.0;
@@ -1934,6 +1958,7 @@ class gb_Options
 
     result.mBlocksPositionX        = gb_Cvar.from("gb_blocks_position_x");
     result.mBlocksPositionY        = gb_Cvar.from("gb_blocks_position_y");
+    result.mBlocksAmmoView         = gb_Cvar.from("gb_blocks_ammo_view");
 
     result.mTextScale              = gb_Cvar.from("gb_text_scale");
     result.mTextPositionX          = gb_Cvar.from("gb_text_position_x");
@@ -2002,6 +2027,8 @@ class gb_Options
     return (mBlocksPositionX.getDouble(), mBlocksPositionY.getDouble());
   }
 
+  int getBlocksAmmoView() const { return mBlocksAmmoView.getInt(); }
+
   int getTextScale()           const { return mTextScale        .getInt();   }
   int getTextUsualColor()      const { return mTextUsualColor   .getInt();   }
   int getTextSelectedColor()   const { return mTextSelectedColor.getInt();   }
@@ -2057,6 +2084,7 @@ class gb_Options
 
   private gb_Cvar mBlocksPositionX;
   private gb_Cvar mBlocksPositionY;
+  private gb_Cvar mBlocksAmmoView;
 
   private gb_Cvar mTextScale;
   private gb_Cvar mTextPositionX;
@@ -4959,6 +4987,8 @@ void display(gb_ViewModel model) const
   Font aFont      = mFontSelector.getFont();
   int  fontHeight = aFont.getHeight();
   int  textY      = startY + SLOT_SIZE / 2 - fontHeight / 2;
+  int  ammoView   = mOptions.getBlocksAmmoView();
+  TextureID ammoTexture = mTextureCache.ammoLine;
 
   int nWeapons = model.tags.size();
   for (int i = 0; i < nWeapons; ++i)
@@ -5031,38 +5061,53 @@ void display(gb_ViewModel model) const
       }
 
       // quantity indicators
-      TextureID ammoTexture = mTextureCache.ammoLine;
       int ammoY = weaponY;
       int ammoQuantity1 = model.quantity1[i];
       int ammoQuantity2 = model.quantity2[i];
       int ammoMax1      = model.maxQuantity1[i];
       int ammoMax2      = model.maxQuantity2[i];
 
-      if (gb_ViewModel.isAmmoValid(ammoQuantity1, ammoMax1))
+      Array<string> descriptionParts;
+      switch (ammoView)
       {
-        drawAlphaTexture(ammoTexture, slotX + MARGIN * 2, ammoY, mAmmoBackColor);
-        drawAlphaWidthTexture(ammoTexture,
-                              slotX + MARGIN * 2,
-                              ammoY,
-                              FILLED_AMMO_COLOR,
-                              ammoRatioWidthFor(ammoQuantity1, ammoMax1));
-        ammoY += MARGIN + AMMO_HEIGHT;
-      }
-      if (gb_ViewModel.isAmmoValid(ammoQuantity2, ammoMax2))
-      {
-        drawAlphaTexture(ammoTexture, slotX + MARGIN * 2, ammoY, mAmmoBackColor);
-        drawAlphaWidthTexture(ammoTexture,
-                              slotX + MARGIN * 2,
-                              ammoY,
-                              FILLED_AMMO_COLOR,
-                              ammoRatioWidthFor(ammoQuantity2, ammoMax2));
+      case <<GB_BLOCKS_AMMO_VIEW_BARS>>:
+        if (gb_ViewModel.isAmmoValid(ammoQuantity1, ammoMax1))
+        {
+          drawAlphaTexture(ammoTexture, slotX + MARGIN * 2, ammoY, mAmmoBackColor);
+          drawAlphaWidthTexture(ammoTexture,
+                                slotX + MARGIN * 2,
+                                ammoY,
+                                FILLED_AMMO_COLOR,
+                                ammoRatioWidthFor(ammoQuantity1, ammoMax1));
+          ammoY += MARGIN + AMMO_HEIGHT;
+        }
+        if (gb_ViewModel.isAmmoValid(ammoQuantity2, ammoMax2))
+        {
+          drawAlphaTexture(ammoTexture, slotX + MARGIN * 2, ammoY, mAmmoBackColor);
+          drawAlphaWidthTexture(ammoTexture,
+                                slotX + MARGIN * 2,
+                                ammoY,
+                                FILLED_AMMO_COLOR,
+                                ammoRatioWidthFor(ammoQuantity2, ammoMax2));
+        }
+        break;
+
+      case <<GB_BLOCKS_AMMO_VIEW_TEXT>>:
+        if (gb_ViewModel.isAmmoValid(ammoQuantity1, ammoMax1))
+          descriptionParts.push(string.format("%d/%d", ammoQuantity1, ammoMax1));
+        if (gb_ViewModel.isAmmoValid(ammoQuantity2, ammoMax2))
+          descriptionParts.push(string.format("%d/%d", ammoQuantity2, ammoMax2));
+        break;
       }
 
       switch (mOptions.getShowingTags())
       {
-      case <<TAGS_TAG>>:   drawTag(model.tags[i], aFont, slotX, weaponY); break;
-      case <<TAGS_CLASS>>: drawTag(model.classes[i], aFont, slotX, weaponY); break;
+      case <<TAGS_TAG>>:   descriptionParts.push(model.tags[i]); break;
+      case <<TAGS_CLASS>>: descriptionParts.push(model.classes[i]); break;
       }
+
+      if (descriptionParts.size())
+        drawTag(gb_su.join(descriptionParts, " "), aFont, slotX, weaponY);
     }
     else // not selected slot (small boxes)
     {
@@ -5233,7 +5278,7 @@ private void drawTag(string tag, Font aFont, double startX, double startY)
   for (int i = 0; i < linesEnd; ++i)
   {
     double y = startY + SELECTED_WEAPON_HEIGHT + (i - linesEnd) * lineHeight;
-    drawText(aFont, Font.CR_WHITE, startX + 1, y, lines[i], 0.3);
+    drawText(aFont, Font.CR_WHITE, startX + 1, y, lines[i], 0.5);
   }
 }
 #+end_src
