@@ -32,6 +32,12 @@ hooks = [
     name = "comma-star",
     files = '\.org$',
     args = [",[*]"]
+  },
+  {
+    id = "require-pattern",
+    name = "Titles in org files",
+    files = '\.org$',
+    args = ["^#\\+title: .*"]
   }
 ]
 
