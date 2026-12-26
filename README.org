@@ -132,26 +132,37 @@ Typist.pk3:
 Build is supported on recent versions of GNU/Linux and Microsoft Windows.
 
 To build:
-1. Install Emacs, version >= 30.1
-2. Install UZDoom, version >= 4.14.3
-3. Install [[https://docs.astral.sh/uv/][uv]] version 0.14
-4. Install development environment: ~uv sync~
-5. In console in project directory, see what can be built with command:
-   ~uv run scons --help~
-6. Build what you need.
+1. Install [[https://www.gnu.org/software/emacs/download.html][Emacs]], version >= 30.1
+2. Install [[https://zdoom.org/downloads][UZDoom]], version >= 4.14.3
+3. Install [[https://docs.astral.sh/uv/][uv]] version >= 0.14
+4. Make sure ~PATH~ environment variable contains: Emacs and uv for build, UZDoom for tests
+5. In console in the project directory:
+   - install development environment:
+     #+begin_src text
+     uv sync
+     #+end_src
+   - see what can be built with command:
+     #+begin_src text
+     uv run scons --help
+     #+end_src
+   - build what you need
 
+Commands put their results in directory ~build~, and may remove
+files and directories there.
 To build an add-on PK3, for example FinalCustomDoom, use this command:
-~uv run scons FinalCustomDoom.pk3~.
-It will create FinalCustomDoom-NNNN.pk3 in directory ~build~.
+#+begin_src text
+uv run scons FinalCustomDoom.pk3
+#+end_src
+It will create ~build/FinalCustomDoom-NNNN.pk3~.
 
 To build a module so you can use it in your project, for example, ~StringUtils~, use
-this command: ~uv run scons StringUtils~. It will create directory ~StringUtils~ in
-directory ~build~, which will contain ~StringUtils.zs~, in which you can replace
+this command:
+#+begin_src text
+uv run scons StringUtils
+#+end_src
+It will create the file
+~build/StringUtils/StringUtils.zs~ in which you can replace
 ~NAMESPACE_~ with your unique namespace, and then include in your project.
-
-All commands require that ~PATH~ environment variable has Emacs, tests also require
-UZDoom in ~PATH~. All commands put their results in directory ~build~, and may remove
-files and directories there.
 
 ⚠ !WARNING!
 - Scons scripts contain code. Only run ~scons~ for projects you trust.
@@ -166,7 +177,10 @@ Used languages:
 
 Python or Emacs Lisp knowledge isn't needed to contribute to add-ons and modules.
 
-[[https://prek.j178.dev/ ][prek]] must be installed in Git repository for pre-commit checks.
+[[https://prek.j178.dev/ ][prek]] must be set up in the repository for pre-commit checks:
+#+begin_src text
+uv run prek install
+#+end_src
 
 Optional: Org mode extension for your preferred text editor, if it's not Emacs. Org
 mode files can be edited as plain text, but an extension should add convenience
