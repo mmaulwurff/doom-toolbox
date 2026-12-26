@@ -204,11 +204,11 @@ jobs:
 
       - name: Check compatibility
         run: |
-          xvfb-run --server-args "-screen 0 640x480x24" --auto-servernum scons --jobs=4 CheckCompatibility
+          xvfb-run --server-args "-screen 0 640x480x24" --auto-servernum uv run scons --jobs=4 CheckCompatibility
 
       - name: Test
         run: |
-          xvfb-run --server-args "-screen 0 640x480x24" --auto-servernum scons TestAll
+          xvfb-run --server-args "-screen 0 640x480x24" --auto-servernum uv run scons TestAll
 
       - name: Build packages
         if: ${{ matrix.engine.name == 'uzdoom-stable' }}
