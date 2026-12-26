@@ -19,7 +19,20 @@ hooks = [
   { id = "check-yaml" },
   { id = "check-vcs-permalinks" },
   { id = "fix-byte-order-marker" },
-  { id = "requirements-txt-fixer" }
+  { id = "requirements-txt-fixer" },
+  {
+    id = "deny-pattern",
+    name = "punctuation",
+    exclude = '^pyproject\.toml',
+    args = ["�|‘|’|‚|‛|“|”|„|‟|⹂"]
+  },
+  {
+    # Emacs Org mode sometimes puts commas before '*' so '*' don't count as titles.
+    id = "deny-pattern",
+    name = "comma-star",
+    files = '\.org$',
+    args = [",[*]"]
+  }
 ]
 
 [[tool.prek.repos]]
@@ -176,27 +189,6 @@ hooks = [
     id = "editorconfig-checker",
     exclude = '^modules/(libeye\.org|MD5\.org)|^tools/(htmlize\.el|.*\.css|.*\.wad)|.*\.o',
     args = ["-disable-indent-size"]
-  }
-]
-
-[[tool.prek.repos]]
-repo = "local"
-hooks = [
-  {
-    id = "punctuation",
-    name = "punctuation",
-    exclude = '.*\.(gif|ogg|png|wad)|pyproject\.toml',
-    language = "pygrep",
-    entry = "�|‘|’|‚|‛|“|”|„|‟|⹂"
-  },
-  {
-    # Emacs Org mode sometimes puts commas before '*' so '*' don't count as titles.
-    id = "comma-star",
-    name = "comma-star",
-    types = ["file"],
-    files = '\.org$',
-    language = "pygrep",
-    entry = ",[*]"
   }
 ]
 
