@@ -15,8 +15,8 @@ DoomToolbox is a collection of add-ons for [[https://zdoom.org/downloads ][UZDoo
 DoomToolbox is free and open source software. It's licensed under [[file:LICENSES/GPL-3.0-only.txt][GPLv3]] and
 [[file:LICENSES/BSD-3-Clause.txt][BSD-3-Clause]].
 See ~SPDX-License-Identifier~ tag inside files or nearby ~REUSE.toml~ files for details.
-This project doesn't have any "AI" generated code or resources,
-and doesn't use "AI" tools for development.
+This project doesn't have AI generated code or resources,
+and doesn't use AI in the development.
 
 * Projects
 
