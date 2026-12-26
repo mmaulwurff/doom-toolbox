@@ -132,21 +132,20 @@ Typist.pk3:
 Build is supported on recent versions of GNU/Linux and Microsoft Windows.
 
 To build:
-1. Install Python, version >= 3.13
-2. Install Emacs, version >= 30.1
-3. Install UZDoom, version >= 4.14.3
-4. Install development tools (a [[https://docs.python.org/3/library/venv.html ][venv]] recommended):
-   ~pip install -r tools/requirements-dev.txt~
+1. Install Emacs, version >= 30.1
+2. Install UZDoom, version >= 4.14.3
+3. Install [[https://docs.astral.sh/uv/][uv]] version 0.14
+4. Install development environment: ~uv sync~
 5. In console in project directory, see what can be built with command:
-   ~scons --help~
+   ~uv run scons --help~
 6. Build what you need.
 
 To build an add-on PK3, for example FinalCustomDoom, use this command:
-~scons FinalCustomDoom.pk3~.
+~uv run scons FinalCustomDoom.pk3~.
 It will create FinalCustomDoom-NNNN.pk3 in directory ~build~.
 
 To build a module so you can use it in your project, for example, ~StringUtils~, use
-this command: ~scons StringUtils~. It will create directory ~StringUtils~ in
+this command: ~uv run scons StringUtils~. It will create directory ~StringUtils~ in
 directory ~build~, which will contain ~StringUtils.zs~, in which you can replace
 ~NAMESPACE_~ with your unique namespace, and then include in your project.
 
@@ -158,8 +157,6 @@ files and directories there.
 - Scons scripts contain code. Only run ~scons~ for projects you trust.
 - Org files may contain code, extracting the source files may execute it. Only
   process Org files from the sources you trust.
-
-Tests use [[https://github.com/fragglet/miniwad ][Miniwad]]: minimalist IWAD internally.
 
 * Development
 

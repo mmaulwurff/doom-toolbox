@@ -1,8 +1,45 @@
 # SPDX-FileCopyrightText: © 2026 Alexander Kromm (m8f) <mmaulwurff@gmail.com>
 # SPDX-License-Identifier: CC0-1.0
 
-# Configuration file for prek checks
-# https://github.com/j178/prek
+[project]
+name = "DoomToolbox"
+version = "0.1.0"
+requires-python = "==3.14.*"
+
+[dependency-groups]
+dev = [
+  # GitPython is a Python library used to interact with Git repositories
+  # https://pypi.org/project/GitPython/
+  "gitpython==3.2.*",
+
+  # A fast Git hook manager designed as a drop-in alternative to pre-commit, reimagined.
+  # https://prek.j178.dev/
+  # https://pypi.org/project/prek/
+  "prek==0.6.*",
+
+  # A python binding for FFmpeg
+  # https://github.com/jonghwanhyeon/python-ffmpeg
+  # https://pypi.org/project/python-ffmpeg/
+  "python-ffmpeg==2.0.*",
+
+  # Text to Speech (TTS) library for Python 3. Works without internet connection or delay.
+  # https://github.com/nateshmbhat/pyttsx3
+  # https://pypi.org/project/pyttsx3/
+  "pyttsx3==2.*",
+
+  # REUSE: open source licenses helper tool
+  # https://reuse.software/
+  # https://pypi.org/project/reuse/
+  "reuse[charset-normalizer]==6.3.*",
+
+  # SCons: software construction tool
+  # http://www.scons.org/documentation.html
+  # https://pypi.org/project/SCons/
+  "scons==4.11.*",
+]
+
+[tool.uv]
+required-version = "==0.14.*"
 
 [tool.prek]
 exclude = "^LICENSES/.*"
@@ -19,7 +56,6 @@ hooks = [
   { id = "check-yaml" },
   { id = "check-vcs-permalinks" },
   { id = "fix-byte-order-marker" },
-  { id = "requirements-txt-fixer" },
   {
     id = "deny-pattern",
     name = "punctuation",
@@ -65,7 +101,7 @@ hooks = [
 [tool.ruff]
 line-length = 85
 indent-width = 2
-target-version = "py313"
+target-version = "py314"
 format.quote-style = "single"
 # https://docs.astral.sh/ruff/rules/
 lint.extend-select = [
