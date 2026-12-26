@@ -11,83 +11,37 @@ default_install_hook_types = ["pre-commit", "commit-msg"]
 [[tool.prek.repos]]
 repo = "builtin"
 hooks = [
-  {
-    id = "check-added-large-files",
-    name = "check-added-large-files",
-    args = ["--enforce-all"]
-  },
-  {
-    id = "check-case-conflict",
-    name = "check-case-conflict"
-  },
-  {
-    id = "check-illegal-windows-names",
-    name = "check-illegal-windows-names"
-  },
-  {
-    id = "check-merge-conflict",
-    name = "check-merge-conflict"
-  },
-  {
-    id = "check-toml",
-    name = "check-toml"
-  },
-  {
-    id = "check-yaml",
-    name = "check-yaml"
-  },
-  {
-    id = "check-vcs-permalinks",
-    name = "check-vcs-permalinks"
-  },
-  {
-    id = "fix-byte-order-marker",
-    name = "fix-byte-order-marker"
-  },
-  {
-    id = "requirements-txt-fixer",
-    name = "requirements-txt-fixer"
-  }
+  { id = "check-added-large-files", args = ["--enforce-all"] },
+  { id = "check-case-conflict" },
+  { id = "check-illegal-windows-names" },
+  { id = "check-merge-conflict" },
+  { id = "check-toml" },
+  { id = "check-yaml" },
+  { id = "check-vcs-permalinks" },
+  { id = "fix-byte-order-marker" },
+  { id = "requirements-txt-fixer" }
 ]
 
 [[tool.prek.repos]]
 repo = "meta"
 hooks = [
-  {
-    id = "check-hooks-apply",
-    name = "check-hooks-apply"
-  },
-  {
-    id = "check-useless-excludes",
-    name = "check-useless-excludes"
-  }
+  { id = "check-hooks-apply" },
+  { id = "check-useless-excludes" }
 ]
 
 # https://reuse.software/
 [[tool.prek.repos]]
 repo = "https://github.com/fsfe/reuse-tool"
 rev = "v6.3.0"
-hooks = [
-  {
-    id = "reuse",
-    name = "reuse"
-  }
-]
+hooks = [{ id = "reuse" }]
 
 # https://docs.astral.sh/ruff/
 [[tool.prek.repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
 rev = "v0.17.8"
 hooks = [
-  {
-    id = "ruff-check",
-    name = "ruff-check",
-    args = ["--fix"]
-  },
-  {
-    id = "ruff-format",
-    name = "ruff-format"
-  }
+  { id = "ruff-check", args = ["--fix"] },
+  { id = "ruff-format" }
 ]
 [tool.ruff]
 line-length = 85
@@ -138,7 +92,6 @@ rev = "v1.53.0"
 hooks = [
   {
     id = "typos",
-    name = "typos",
     exclude = '^(?=.*\.csv)(?!.*en_US\.csv)',
     stages = ["pre-commit"],
     args = []
@@ -213,13 +166,7 @@ hooks = [
 [[tool.prek.repos]]
 repo = "https://github.com/oxipng/oxipng"
 rev = "v10.2.1"
-hooks = [
-  {
-    id = "oxipng",
-    name = "oxipng",
-    args = ["-o", "4", "--alpha"]
-  }
-]
+hooks = [{ id = "oxipng", args = ["-o", "4", "--alpha"] }]
 
 [[tool.prek.repos]]
 repo = "https://github.com/editorconfig-checker/editorconfig-checker"
@@ -227,7 +174,6 @@ rev = "v4.1.0"
 hooks = [
   {
     id = "editorconfig-checker",
-    name = "editorconfig-checker",
     exclude = '^modules/(libeye\.org|MD5\.org)|^tools/(htmlize\.el|.*\.css|.*\.wad)|.*\.o',
     args = ["-disable-indent-size"]
   }
