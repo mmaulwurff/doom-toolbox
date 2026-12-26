@@ -138,13 +138,13 @@ To build:
 4. Make sure ~PATH~ environment variable contains: Emacs and uv for build, UZDoom for tests
 5. In console in the project directory:
    - install development environment:
-     #+begin_src text
-     uv sync
-     #+end_src
+#+begin_src text
+uv sync
+#+end_src
    - see what can be built with command:
-     #+begin_src text
-     uv run scons --help
-     #+end_src
+#+begin_src text
+uv run scons --help
+#+end_src
    - build what you need
 
 Commands put their results in directory ~build~, and may remove
@@ -164,7 +164,7 @@ It will create the file
 ~build/StringUtils/StringUtils.zs~ in which you can replace
 ~NAMESPACE_~ with your unique namespace, and then include in your project.
 
-⚠ !WARNING!
+*⚠ WARNING!*
 - Scons scripts contain code. Only run ~scons~ for projects you trust.
 - Org files may contain code, extracting the source files may execute it. Only
   process Org files from the sources you trust.
