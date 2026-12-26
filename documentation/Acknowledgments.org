@@ -6,11 +6,9 @@
 A lot of people helped development of Doom Toolbox or projects that have become parts of
 it, directly or indirectly. These people have submitted bug reports, feature
 suggestions, code contributions, translations, or helped in other ways, like
-providing code examples and documentation.
+providing code examples and documentation. The order is alphabetical.
 
 If you are missing from this list, or want your name removed, please submit an issue.
-
-The order is alphabetical.
 
 * Thanks
 
@@ -36,6 +34,7 @@ The order is alphabetical.
 - Churrupez
 - Colerx
 - cosmos10040
+- Costco Cripe
 - Crimsondrgn
 - CthulhuInACan
 - CursedCorona
