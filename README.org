@@ -136,27 +136,28 @@ To build:
 2. Install [[https://zdoom.org/downloads][UZDoom]], version >= 4.14.3
 3. Install [[https://docs.astral.sh/uv/][uv]] version >= 0.14
 4. Make sure ~PATH~ environment variable contains: Emacs and uv for build, UZDoom for tests
-5. In console in the project directory:
-   - install development environment:
+5. Run commands in console in the project directory
+   
+To install development environment:
 #+begin_src text
 uv sync
 #+end_src
-   - see what can be built with command:
+
+To see what can be built:
 #+begin_src text
 uv run scons --help
 #+end_src
-   - build what you need
 
 Commands put their results in directory ~build~, and may remove
 files and directories there.
-To build an add-on PK3, for example FinalCustomDoom, use this command:
+
+To build an add-on PK3, for example FinalCustomDoom:
 #+begin_src text
 uv run scons FinalCustomDoom.pk3
 #+end_src
 It will create ~build/FinalCustomDoom-NNNN.pk3~.
 
-To build a module so you can use it in your project, for example, ~StringUtils~, use
-this command:
+To build a module so you can use it in your project, for example, ~StringUtils~:
 #+begin_src text
 uv run scons StringUtils
 #+end_src
