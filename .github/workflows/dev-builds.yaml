@@ -288,7 +288,9 @@ jobs:
       - name: Build HTML
         run: |
           uv run scons --jobs=4 HtmlAll
-          rm --recursive tools translations
+          mv tools/*.css .
+          rm --recursive translations/* tools/*
+          mv *.css tools
           rm $(find . -name "*.ogg") $(find . -name "*.org") sconstruct.py uv.lock
 
       - name: Upload pages
