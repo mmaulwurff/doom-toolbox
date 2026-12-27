@@ -5,8 +5,6 @@
 # https://docs.github.com/en/actions
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 
-# Devbuilds release creation steps are based on UZDoom workflow.
-
 name: dev-builds
 
 on:
@@ -290,11 +288,12 @@ jobs:
       - name: Build HTML
         run: |
           uv run scons --jobs=4 HtmlAll
+          rm --recursive tools translations
+          rm $(find . -name "*.ogg") $(find . -name "*.org") sconstruct.py uv.lock
 
       - name: Upload pages
         uses: actions/upload-pages-artifact@v5
         with:
-          # Upload entire repository
           path: .
 
       - name: Deploy pages to GitHub Pages
