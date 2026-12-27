@@ -221,7 +221,7 @@ hooks = [
 [[tool.prek.repos]]
 repo = "https://github.com/oxipng/oxipng"
 rev = "v10.2.1"
-hooks = [{ id = "oxipng", args = ["-o", "4", "--alpha"] }]
+hooks = [{ id = "oxipng", args = ["--opt", "4", "--alpha"] }]
 
 [[tool.prek.repos]]
 repo = "https://github.com/editorconfig-checker/editorconfig-checker"
@@ -237,7 +237,7 @@ hooks = [
 # https://vale.sh/
 [[tool.prek.repos]]
 repo = "https://github.com/vale-cli/vale"
-rev = "v3.32.0"
+rev = "v3.33.2"
 hooks = [
   {
     id = "vale",
@@ -248,6 +248,7 @@ hooks = [
   {
     id = "vale",
     args = [
+      "--no-skip",
       "--output=line",
       "--config=tools/vale/vale.ini",
       '--filter=.Name!="Vale.Spelling"'
@@ -258,6 +259,7 @@ hooks = [
     id = "vale",
     name = "vale spelling",
     args = [
+      "--no-skip",
       "--output=line",
       "--config=tools/vale/vale.ini",
       '--filter=.Name=="Vale.Spelling"'
