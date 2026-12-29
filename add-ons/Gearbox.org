@@ -1091,7 +1091,7 @@ void selectWeapon(PlayerInfo player, string weapon)
       && gb_WeaponWatcher.currentFor(player) != targetWeapon.getClass())
   {
     player.pendingWeapon = targetWeapon;
-    if (mOptions.isShowingWeaponTagsOnChange()) mCaption.setActor(targetWeapon);
+    mCaption.setActor(targetWeapon);
   }
 }
 #+end_src
@@ -1932,7 +1932,6 @@ class gb_Options
     result.mMultiWheelLimit        = gb_Cvar.from("gb_multiwheel_limit");
     result.mShowTags               = gb_Cvar.from("gb_show_tags");
     result.mPrintSelection         = gb_Cvar.from("gb_print_selection");
-    result.mShowWeaponTagsOnChange = gb_Cvar.from("DisplayNameTags");
     result.mIsPositionLocked       = gb_Cvar.from("gb_lock_positions");
     result.mFrozenCanOpen          = gb_Cvar.from("gb_frozen_can_open");
     result.mPreserveAspectRatio    = gb_Cvar.from("hud_AspectScale");
@@ -2009,11 +2008,6 @@ class gb_Options
   int  getTimeFreezeMode()        const { return mTimeFreeze           .getInt();  }
   int  getSoundpack()             const { return mUseSoundpack         .getInt();  }
 
-  bool isShowingWeaponTagsOnChange() const
-  {
-    return mShowWeaponTagsOnChange.getInt() & 2;
-  }
-
   vector2 getMouseSensitivity() const
   {
     double xDirection = mInvertMouseX.getBool() ? -1 : 1;
@@ -2057,7 +2051,6 @@ class gb_Options
   private gb_Cvar mMultiWheelLimit;
   private gb_Cvar mShowTags;
   private gb_Cvar mPrintSelection;
-  private gb_Cvar mShowWeaponTagsOnChange;
   private gb_Cvar mIsPositionLocked;
 
   private gb_Cvar mOpenOnScroll;
