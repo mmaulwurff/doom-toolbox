@@ -89,7 +89,7 @@ jobs:
             download-target: ~/UZDoom.AppImage
             bin: ~/UZDoom.AppImage
           - name: lzdoom-stable
-            url: https://github.com/drfrag666/lzdoom/releases/download/l4.14.4/lzdoom_4.14.4_amd64.deb
+            url: https://github.com/drfrag666/lzdoom/releases/download/l4.14.5/lzdoom_4.14.5_amd64.deb
             download-target: ~/lzdoom.deb
             bin: lzdoom
           - name: uzdoom-preview
