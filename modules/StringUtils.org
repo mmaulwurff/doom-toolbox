@@ -7,7 +7,7 @@
 
 #+begin_src org :noweb-ref description
 
-StringUtils module version: 1.6.0
+StringUtils module version: 1.6.1
 
 StringUtils is a part of DoomToolbox.
 The source code is available on GitHub https://github.com/mmaulwurff/doom-toolbox/
@@ -669,14 +669,14 @@ NAMESPACE_Description addCvar(string name)
   if (aCvar == NULL) return add(name, "NULL");
 
   switch (aCvar.getRealType())
-    {
-    case Cvar.CVAR_Bool: return addBool(name, NAMESPACE_su.boolToString(aCvar.getInt()));
-    case Cvar.CVAR_Int: return addInt(name, aCvar.getInt());
-    case Cvar.CVAR_Float: return addFloat(name, aCvar.getFloat());
-    case Cvar.CVAR_String: return add(name, aCvar.getString());
-      // TODO: implement color:
-    case Cvar.CVAR_Color: return addInt(name, aCvar.getInt());
-    }
+  {
+  case Cvar.CVAR_Bool:   return addBool(name, aCvar.getInt());
+  case Cvar.CVAR_Int:    return addInt(name, aCvar.getInt());
+  case Cvar.CVAR_Float:  return addFloat(name, aCvar.getFloat());
+  case Cvar.CVAR_String: return add(name, string.format("\"%s\"", aCvar.getString()));
+    // TODO: implement color:
+  case Cvar.CVAR_Color:  return addInt(name, aCvar.getInt());
+  }
 
   return add(name, string.format("unknown type (%d)", aCvar.getRealType()));
 }
@@ -684,13 +684,21 @@ NAMESPACE_Description addCvar(string name)
 #+begin_src c :noweb-ref TestsBody
 {
   let d = new("Description");
-  Array<string> cvars = { "su_bool", "su_int", "su_float", "su_string" };
+  Array<string> cvars = { "su_bool", "su_bool2", "su_int", "su_float", "su_string" };
   foreach (aCvar : cvars) d.addCvar(aCvar);
   bool isPassing = d.compose()
-    == "su_bool: true, su_int: 3, su_float: -7.5, su_string: \"♥test\"";
+    == "su_bool: true, su_bool2: false, su_int: 3, su_float: -7.50, su_string: \"♥test\"";
   it("description: cvar", Assert(isPassing));
   if (!isPassing) Console.printf("%s", d.compose());
 }
+#+end_src
+#+begin_src c :tangle ../build/StringUtilsTest/cvarinfo.zs
+
+user bool   su_bool   = true;
+user bool   su_bool2  = false;
+user int    su_int    = 3;
+user float  su_float  = -7.5;
+user string su_string = "♥test";
 #+end_src
 
 ** ~addSpac~

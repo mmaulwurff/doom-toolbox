@@ -99,6 +99,7 @@ SPDX-License-Identifier: GPL-3.0-only
 
 - moved strings to translation system
 - added Castilian Spanish translation (by Ismael Leblanc)
+- fixed triggering an assert in the debug engine build
 
 * Event handler
 

@@ -243,6 +243,7 @@ SPDX-License-Identifier: GPL-3.0-only
 - use only the first line of multiline tags
 - added weapon key intercept override
 - added option to keep inventory menu open after using items
+- fixed triggering an assert in the debug engine build
 
 v0.8.1
 - expand "reverse cycling order" behavior

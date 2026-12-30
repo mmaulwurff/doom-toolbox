@@ -20,6 +20,12 @@ DoomDoctor contains tools for mod debugging.
 
 DoomDoctor is a part of [[https://github.com/mmaulwurff/doom-toolbox/ ][DoomToolbox]].
 
+* Changelog
+
+- fixed triggering an assert in the debug engine build
+
+v1.1.0:
+
 * Licenses
 
 [[file:../LICENSES/CC0-1.0.txt][CC0-1.0]]

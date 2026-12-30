@@ -32,6 +32,12 @@ Features
 
 Graveyard is a part of [[https://github.com/mmaulwurff/doom-toolbox/ ][DoomToolbox]].
 
+* Changelog
+
+- fixed triggering an assert in the debug engine build
+
+v1.2.1:
+
 * License
 
 #+begin_src text :noweb-ref license

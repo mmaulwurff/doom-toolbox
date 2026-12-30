@@ -24,6 +24,7 @@ FinalCustomDoom is a part of [[https://github.com/mmaulwurff/doom-toolbox/ ][Doo
 * Changelog
 
 - moved to the new translation system
+- fixed triggering an assert in the debug engine build
 
 v1.0.0
 

@@ -98,6 +98,7 @@ Follower classes must have the real enemy actor set in their ~master~ field.
 * Changelog
 
 - added Castilian Spanish translation (by Revan)
+- fixed triggering an assert in the debug engine build
 
 v3.2.1:
 - fixed "Always enabled" crosshair options

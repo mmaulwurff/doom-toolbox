@@ -133,6 +133,7 @@ SPDX-License-Identifier = "CC0-1.0"
 * Changelog
 
 - move strings to translation system
+- fixed triggering an assert in the debug engine build
 
 v2.0.0
 - cleaned up Cvar and event names

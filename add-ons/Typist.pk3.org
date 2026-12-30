@@ -93,6 +93,8 @@ compatible with some UZDoom mods and games.
 
 * Changelog
 
+- fixed triggering an assert in the debug engine build
+
 v0.8.3:
 - moved to the new translation system
 - add Gearbox action menu support
