@@ -6,8 +6,8 @@
 version: 2
 
 updates:
- - package-ecosystem: pip
-   directory: /tools
+ - package-ecosystem: uv
+   directory: /
    schedule:
     interval: weekly
 
