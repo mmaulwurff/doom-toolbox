@@ -3533,6 +3533,7 @@ class gb_Caption
   {
     let result = new("gb_Caption");
     result.mActor = NULL;
+    result.mFont = gb_Fonts.findSmall();
     return result;
   }
 
@@ -3545,11 +3546,76 @@ class gb_Caption
   {
     if (mActor == NULL) return;
 
-    mActor.displayNameTag();
+    if (((mActor is "Weapon") && (displayNameTags & 2))
+      || ((mActor is "Inventory") && !(mActor is "Weapon") && displayNameTags & 1))
+    {
+      StatusBar.attachMessage(gb_NameTagMessage.from(mFont, mActor.getTag()),
+                              makeId(gb_Ascii.LATIN_CAPITAL_LETTER_S,
+                                     gb_Ascii.LATIN_CAPITAL_LETTER_I,
+                                     gb_Ascii.LATIN_CAPITAL_LETTER_N,
+                                     gb_Ascii.LATIN_CAPITAL_LETTER_V));
+    }
     mActor = NULL;
   }
 
+  // Replicates MAKE_ID from C++ side.
+  static uint makeId(uint a, uint b, uint c, uint d)
+  {
+    return a | (b << 8) | (c << 16) | (d << 24);
+  }
+
   private Actor mActor;
+  private Font mFont;
+}
+#+end_src
+
+*** Hud message
+
+Reference implementation by RicardoLuis0.
+
+#+begin_src c :tangle ../build/Gearbox/zscript/display/gb_caption.zs
+
+class gb_NameTagMessage : HudMessageBase
+{
+  const LIFE_TIME = TICRATE * 3;
+  const FADE_TIME = TICRATE / 2;
+  const ALIGN_X = 0.5;
+  const ALIGN_Y = 0.0;
+  const POSITION_X = 0.5;
+  const POSITION_Y = 0.8;
+
+  static gb_NameTagMessage from(Font aFont, string text)
+  {
+    let result = new("gb_NameTagMessage");
+    result.mLifeTime = LIFE_TIME;
+    result.mFont = aFont;
+    result.mText = text;
+    return result;
+  }
+
+  override bool tick()
+  {
+    --mLifeTime;
+    return mLifeTime < 0;
+  }
+
+  override void draw(int bottom, int visibility)
+  {
+    double alpha = mLifeTime < FADE_TIME
+      ? 1.0 - (double(FADE_TIME - mLifeTime) / FADE_TIME)
+      : 1.0;
+
+    int w = Screen.getWidth();
+    int h = bottom;
+    int posX = int(POSITION_X * w - ALIGN_X * mFont.stringWidth(mText));
+    int posY = int(POSITION_Y * h - ALIGN_Y * mFont.getHeight());
+
+    Screen.drawText(mFont, nameTagColor, posX, posY, mText, DTA_Alpha, alpha);
+  }
+
+  private int mLifetime;
+  private Font mFont;
+  private string mText;
 }
 #+end_src
 
