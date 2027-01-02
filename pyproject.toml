@@ -228,8 +228,7 @@ rev = "v4.1.0"
 hooks = [
   {
     id = "editorconfig-checker",
-    exclude = '^modules/(libeye\.org|MD5\.org)|^tools/(htmlize\.el|.*\.css|.*\.wad)|.*\.o',
-    args = ["-disable-indent-size"]
+    exclude = '^modules/(libeye|MD5)\.org$|^tools/(htmlize\.el|.*\.css|.*\.wad)$|.*\.o$'
   }
 ]
 

@@ -137,7 +137,7 @@ To build:
 3. Install [[https://docs.astral.sh/uv/][uv]] version >= 0.14
 4. Make sure ~PATH~ environment variable contains: Emacs and uv for build, UZDoom for tests
 5. Run commands in console in the project directory
-   
+
 To install development environment:
 #+begin_src text
 uv sync

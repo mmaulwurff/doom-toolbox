@@ -7205,7 +7205,7 @@ class gbt_AllFunctionsPistol : Pistol
 
   States
   {
-	Select: goto Ready;
+  Select: goto Ready;
   Ready:
    PISG A 1 A_WeaponReady(WRF_AllowReload
                            | WRF_AllowZoom
