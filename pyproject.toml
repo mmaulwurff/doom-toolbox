@@ -212,7 +212,6 @@ hooks = [
       "feat",
       "fix",
       "refactor",
-      "style",
       "test"
     ]
   }
